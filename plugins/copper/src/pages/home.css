@@ -1,0 +1,51 @@
+body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 36px 28px;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+header svg {
+  width: 64px;
+  height: 64px;
+  flex: none;
+}
+header p {
+  margin: 2px 0 0;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 30px;
+}
+.item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.item .grow {
+  flex: 1;
+}
+.ok {
+  color: var(--vscode-charts-green, #4fb37a);
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px 40px;
+}
+.keys td:first-child {
+  width: 130px;
+  font-family: var(--vscode-editor-font-family);
+}

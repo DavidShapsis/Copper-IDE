@@ -1,0 +1,188 @@
+html,
+body {
+  height: 100%;
+}
+body {
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#bar {
+  grid-column: 1/3;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+#tools,
+#boards,
+#layers {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#facts {
+  display: flex;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+[hidden] {
+  display: none !important;
+}
+button.quiet.sel {
+  background: var(--vscode-list-activeSelectionBackground);
+  border-color: var(--accent);
+}
+#stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+#stage:active {
+  cursor: grabbing;
+}
+#stage canvas,
+#stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#side {
+  width: 210px;
+  overflow: auto;
+  padding: 4px 14px;
+  border-left: 1px solid var(--line);
+}
+#side h2 {
+  margin-top: 6px;
+}
+.tick {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 3px 0;
+  margin: 0;
+  min-width: 0;
+}
+.tick input {
+  width: auto;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+.tick i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.tick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  color: var(--vscode-descriptionForeground);
+  pointer-events: none;
+}
+#at {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  color: var(--vscode-descriptionForeground);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#stage.pick {
+  cursor: crosshair;
+}
+#tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 3px 10px;
+  border-radius: 9px;
+  background: var(--vscode-editorWidget-background);
+  border: 1px solid #1f8fff;
+  color: var(--vscode-foreground);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#panel {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 214px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--vscode-editorWidget-background);
+}
+#panel h2 {
+  margin: 0 0 2px;
+}
+#panel p {
+  margin: 8px 0 0;
+}
+#panel .big {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#panel table {
+  margin-top: 6px;
+}
+#panel td {
+  padding: 3px 0;
+}
+#panel td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#art {
+  position: absolute;
+  inset: 0;
+}
+#rule {
+  pointer-events: none;
+}
+#rule line {
+  stroke: #1f8fff;
+  stroke-width: 2;
+}
+#rule circle {
+  fill: var(--vscode-editor-background);
+  stroke: #1f8fff;
+  stroke-width: 2;
+}
+#layers {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 30px;
+  gap: 10px;
+}
+#layers input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  background: none;
+  border: 0;
+}

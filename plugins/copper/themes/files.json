@@ -1,0 +1,433 @@
+{
+ "iconDefinitions": {
+  "python": {
+   "iconPath": "../icons/python.svg"
+  },
+  "java": {
+   "iconPath": "../icons/java.svg"
+  },
+  "c": {
+   "iconPath": "../icons/c.svg"
+  },
+  "cpp": {
+   "iconPath": "../icons/cpp.svg"
+  },
+  "header": {
+   "iconPath": "../icons/header.svg"
+  },
+  "arduino": {
+   "iconPath": "../icons/arduino.svg"
+  },
+  "js": {
+   "iconPath": "../icons/js.svg"
+  },
+  "ts": {
+   "iconPath": "../icons/ts.svg"
+  },
+  "html": {
+   "iconPath": "../icons/html.svg"
+  },
+  "xml": {
+   "iconPath": "../icons/xml.svg"
+  },
+  "css": {
+   "iconPath": "../icons/css.svg"
+  },
+  "sass": {
+   "iconPath": "../icons/sass.svg"
+  },
+  "less": {
+   "iconPath": "../icons/less.svg"
+  },
+  "json": {
+   "iconPath": "../icons/json.svg"
+  },
+  "jupyter": {
+   "iconPath": "../icons/jupyter.svg"
+  },
+  "markdown": {
+   "iconPath": "../icons/markdown.svg"
+  },
+  "go": {
+   "iconPath": "../icons/go.svg"
+  },
+  "rust": {
+   "iconPath": "../icons/rust.svg"
+  },
+  "csharp": {
+   "iconPath": "../icons/csharp.svg"
+  },
+  "php": {
+   "iconPath": "../icons/php.svg"
+  },
+  "ruby": {
+   "iconPath": "../icons/ruby.svg"
+  },
+  "lua": {
+   "iconPath": "../icons/lua.svg"
+  },
+  "r": {
+   "iconPath": "../icons/r.svg"
+  },
+  "shell": {
+   "iconPath": "../icons/shell.svg"
+  },
+  "powershell": {
+   "iconPath": "../icons/powershell.svg"
+  },
+  "react": {
+   "iconPath": "../icons/react.svg"
+  },
+  "jinja": {
+   "iconPath": "../icons/jinja.svg"
+  },
+  "prettier": {
+   "iconPath": "../icons/prettier.svg"
+  },
+  "kotlin": {
+   "iconPath": "../icons/kotlin.svg"
+  },
+  "swift": {
+   "iconPath": "../icons/swift.svg"
+  },
+  "vue": {
+   "iconPath": "../icons/vue.svg"
+  },
+  "config": {
+   "iconPath": "../icons/config.svg"
+  },
+  "chip": {
+   "iconPath": "../icons/chip.svg"
+  },
+  "platformio": {
+   "iconPath": "../icons/platformio.svg"
+  },
+  "micropython": {
+   "iconPath": "../icons/micropython.svg"
+  },
+  "table": {
+   "iconPath": "../icons/table.svg"
+  },
+  "database": {
+   "iconPath": "../icons/database.svg"
+  },
+  "sqlite": {
+   "iconPath": "../icons/sqlite.svg"
+  },
+  "image": {
+   "iconPath": "../icons/image.svg"
+  },
+  "sound": {
+   "iconPath": "../icons/sound.svg"
+  },
+  "video": {
+   "iconPath": "../icons/video.svg"
+  },
+  "cube": {
+   "iconPath": "../icons/cube.svg"
+  },
+  "toolpath": {
+   "iconPath": "../icons/toolpath.svg"
+  },
+  "board": {
+   "iconPath": "../icons/board.svg"
+  },
+  "archive": {
+   "iconPath": "../icons/archive.svg"
+  },
+  "pdf": {
+   "iconPath": "../icons/pdf.svg"
+  },
+  "text": {
+   "iconPath": "../icons/text.svg"
+  },
+  "git": {
+   "iconPath": "../icons/git.svg"
+  },
+  "lock": {
+   "iconPath": "../icons/lock.svg"
+  },
+  "license": {
+   "iconPath": "../icons/license.svg"
+  },
+  "readme": {
+   "iconPath": "../icons/readme.svg"
+  },
+  "packages": {
+   "iconPath": "../icons/packages.svg"
+  },
+  "build": {
+   "iconPath": "../icons/build.svg"
+  },
+  "cmake": {
+   "iconPath": "../icons/cmake.svg"
+  },
+  "gradle": {
+   "iconPath": "../icons/gradle.svg"
+  },
+  "npm": {
+   "iconPath": "../icons/npm.svg"
+  },
+  "docker": {
+   "iconPath": "../icons/docker.svg"
+  },
+  "file": {
+   "iconPath": "../icons/file.svg"
+  },
+  "folder": {
+   "iconPath": "../icons/folder.svg"
+  },
+  "folder-open": {
+   "iconPath": "../icons/folder-open.svg"
+  }
+ },
+ "file": "file",
+ "folder": "folder",
+ "folderExpanded": "folder-open",
+ "rootFolder": "folder",
+ "rootFolderExpanded": "folder-open",
+ "fileExtensions": {
+  "py": "python",
+  "pyw": "python",
+  "pyi": "python",
+  "java": "java",
+  "jar": "java",
+  "class": "java",
+  "c": "c",
+  "cpp": "cpp",
+  "cc": "cpp",
+  "cxx": "cpp",
+  "h": "header",
+  "hpp": "header",
+  "hh": "header",
+  "hxx": "header",
+  "ino": "arduino",
+  "pde": "arduino",
+  "js": "js",
+  "mjs": "js",
+  "cjs": "js",
+  "ts": "ts",
+  "mts": "ts",
+  "cts": "ts",
+  "html": "html",
+  "htm": "html",
+  "xhtml": "html",
+  "xml": "xml",
+  "css": "css",
+  "scss": "sass",
+  "sass": "sass",
+  "less": "less",
+  "json": "json",
+  "jsonc": "json",
+  "json5": "json",
+  "ipynb": "jupyter",
+  "md": "markdown",
+  "markdown": "markdown",
+  "mdx": "markdown",
+  "go": "go",
+  "rs": "rust",
+  "cs": "csharp",
+  "php": "php",
+  "rb": "ruby",
+  "lua": "lua",
+  "r": "r",
+  "sh": "shell",
+  "bash": "shell",
+  "zsh": "shell",
+  "fish": "shell",
+  "bat": "shell",
+  "cmd": "shell",
+  "ps1": "powershell",
+  "psm1": "powershell",
+  "psd1": "powershell",
+  "jsx": "react",
+  "tsx": "react",
+  "jinja": "jinja",
+  "jinja2": "jinja",
+  "j2": "jinja",
+  "kt": "kotlin",
+  "kts": "kotlin",
+  "swift": "swift",
+  "vue": "vue",
+  "yaml": "config",
+  "yml": "config",
+  "toml": "config",
+  "ini": "config",
+  "cfg": "config",
+  "conf": "config",
+  "env": "config",
+  "properties": "config",
+  "service": "config",
+  "uf2": "chip",
+  "bin": "chip",
+  "hex": "chip",
+  "elf": "chip",
+  "mpy": "chip",
+  "pio": "chip",
+  "csv": "table",
+  "tsv": "table",
+  "xls": "table",
+  "xlsx": "table",
+  "ods": "table",
+  "sql": "database",
+  "db": "database",
+  "sqlite": "sqlite",
+  "sqlite3": "sqlite",
+  "png": "image",
+  "jpg": "image",
+  "jpeg": "image",
+  "gif": "image",
+  "bmp": "image",
+  "webp": "image",
+  "svg": "image",
+  "ico": "image",
+  "tif": "image",
+  "tiff": "image",
+  "wav": "sound",
+  "mp3": "sound",
+  "ogg": "sound",
+  "flac": "sound",
+  "m4a": "sound",
+  "mp4": "video",
+  "mov": "video",
+  "avi": "video",
+  "mkv": "video",
+  "webm": "video",
+  "stl": "cube",
+  "step": "cube",
+  "stp": "cube",
+  "3mf": "cube",
+  "obj": "cube",
+  "ply": "cube",
+  "iges": "cube",
+  "igs": "cube",
+  "brep": "cube",
+  "f3d": "cube",
+  "dxf": "cube",
+  "gcode": "toolpath",
+  "gco": "toolpath",
+  "nc": "toolpath",
+  "ngc": "toolpath",
+  "tap": "toolpath",
+  "gbr": "board",
+  "ger": "board",
+  "gtl": "board",
+  "gbl": "board",
+  "gts": "board",
+  "gbs": "board",
+  "gto": "board",
+  "gbo": "board",
+  "gtp": "board",
+  "gbp": "board",
+  "gko": "board",
+  "gm1": "board",
+  "gml": "board",
+  "g1": "board",
+  "g2": "board",
+  "g3": "board",
+  "g4": "board",
+  "drl": "board",
+  "xln": "board",
+  "exc": "board",
+  "brd": "board",
+  "sch": "board",
+  "zip": "archive",
+  "gz": "archive",
+  "tar": "archive",
+  "tgz": "archive",
+  "7z": "archive",
+  "rar": "archive",
+  "xz": "archive",
+  "whl": "archive",
+  "deb": "archive",
+  "pdf": "pdf",
+  "txt": "text",
+  "log": "text",
+  "rst": "text",
+  "lock": "lock",
+  "pem": "lock",
+  "key": "lock",
+  "crt": "lock",
+  "pub": "lock",
+  "mk": "build",
+  "cmake": "cmake",
+  "gradle": "gradle"
+ },
+ "fileNames": {
+  ".bashrc": "shell",
+  ".profile": "shell",
+  ".zshrc": "shell",
+  ".prettierrc": "prettier",
+  ".prettierrc.json": "prettier",
+  ".prettierignore": "prettier",
+  ".env": "config",
+  ".editorconfig": "config",
+  "config": "config",
+  "platformio.ini": "platformio",
+  "boot.py": "micropython",
+  ".gitignore": "git",
+  ".gitattributes": "git",
+  ".gitmodules": "git",
+  "package-lock.json": "lock",
+  "license": "license",
+  "license.md": "license",
+  "license.txt": "license",
+  "copying": "license",
+  "readme.md": "readme",
+  "readme": "readme",
+  "readme.txt": "readme",
+  "requirements.txt": "packages",
+  "pyproject.toml": "packages",
+  "pom.xml": "packages",
+  "makefile": "build",
+  "cmakelists.txt": "cmake",
+  "build.gradle": "gradle",
+  "settings.gradle": "gradle",
+  "package.json": "npm",
+  ".npmrc": "npm",
+  "dockerfile": "docker",
+  "compose.yaml": "docker",
+  "docker-compose.yml": "docker"
+ },
+ "languageIds": {
+  "python": "python",
+  "java": "java",
+  "c": "c",
+  "cpp": "cpp",
+  "javascript": "js",
+  "typescript": "ts",
+  "html": "html",
+  "xml": "xml",
+  "css": "css",
+  "scss": "sass",
+  "less": "less",
+  "json": "json",
+  "jsonc": "json",
+  "markdown": "markdown",
+  "go": "go",
+  "rust": "rust",
+  "csharp": "csharp",
+  "php": "php",
+  "ruby": "ruby",
+  "lua": "lua",
+  "r": "r",
+  "shellscript": "shell",
+  "bat": "shell",
+  "powershell": "powershell",
+  "javascriptreact": "react",
+  "typescriptreact": "react",
+  "jinja-html": "jinja",
+  "jinja": "jinja",
+  "yaml": "config",
+  "ini": "config",
+  "properties": "config",
+  "sql": "database",
+  "log": "text",
+  "plaintext": "text",
+  "ignore": "git",
+  "pip-requirements": "packages",
+  "makefile": "build",
+  "cmake": "cmake",
+  "dockerfile": "docker"
+ }
+}

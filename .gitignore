@@ -1,0 +1,19 @@
+node_modules/
+.ruff_cache/
+__pycache__/
+*.log
+
+# made by the build
+/lib/
+/src-gen/
+/esbuild.mjs
+/gen-esbuild.*.mjs
+
+# downloaded by the build
+/plugins/*
+!/plugins/copper/
+!/plugins/clangd/
+!/plugins/java-debug/
+!/plugins/jinja/
+/plugins/copper/resources/bin/
+/plugins/copper/resources/clangd/

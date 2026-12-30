@@ -1,0 +1,189 @@
+html,
+body,
+#app {
+  height: 100%;
+}
+body {
+  padding: 0;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(200px, 270px) minmax(0, 1fr);
+  height: 100%;
+}
+aside {
+  padding: 4px 14px 16px 20px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+aside #new {
+  width: 100%;
+  margin-bottom: 12px;
+}
+main {
+  padding: 4px 24px 20px;
+  overflow: auto;
+}
+main h1 {
+  margin-bottom: 2px;
+}
+@media (max-width: 560px) {
+  .two {
+    display: block;
+    overflow: auto;
+  }
+  aside {
+    border: 0;
+  }
+  aside,
+  main {
+    overflow: visible;
+    padding: 4px 16px 12px;
+  }
+}
+.env {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.env.open {
+  background: var(--vscode-list-activeSelectionBackground);
+}
+.env > button.head {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 11px;
+  cursor: pointer;
+}
+.env > button.head:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+.env > button.head:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+.env.on {
+  border-color: var(--accent);
+}
+.env.on .dot {
+  background: var(--accent);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--vscode-descriptionForeground);
+  flex: none;
+}
+.name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.vers button {
+  padding: 7px 4px;
+  text-align: center;
+}
+.vers small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+}
+.sel {
+  background: var(--accent) !important;
+  color: var(--vscode-button-foreground) !important;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+.chip {
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+  border-radius: 4px;
+  padding: 2px 4px 2px 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.chip button {
+  all: unset;
+  cursor: pointer;
+  padding: 0 5px;
+}
+.sug {
+  border: 1px solid var(--line);
+  border-top: 0;
+  max-height: 180px;
+  overflow: auto;
+}
+.sug button {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.sug button:hover,
+.sug button.hl {
+  background: var(--vscode-list-hoverBackground);
+}
+.need {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px 8px;
+}
+.need label {
+  padding: 4px 0;
+  margin: 0;
+}
+.need input {
+  width: auto;
+}
+.need p button {
+  padding: 1px 7px;
+}
+.acts {
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.acts button {
+  white-space: nowrap;
+}
+.pk {
+  margin-top: 12px;
+}
+.pk td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.pk button {
+  padding: 1px 7px;
+}
+pre {
+  white-space: pre-wrap;
+  font-size: 11px;
+  max-height: 120px;
+  overflow: auto;
+  background: var(--vscode-textCodeBlock-background);
+  padding: 8px;
+  border-radius: 4px;
+}
+section {
+  margin-bottom: 14px;
+}

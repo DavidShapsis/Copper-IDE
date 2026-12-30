@@ -1,0 +1,1566 @@
+{
+  "name": "copper",
+  "displayName": "Copper",
+  "description": "Boards, Raspberry Pi, Python environments and suggestions",
+  "version": "0.4.7",
+  "publisher": "copper",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "*",
+    "onFileSystem:mpy",
+    "onFileSystem:copperssh"
+  ],
+  "icon": "media/icon.png",
+  "contributes": {
+    "commands": [
+      {
+        "command": "copper.home",
+        "title": "Home",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.newProject",
+        "title": "New Project",
+        "icon": "$(new-folder)",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.projects",
+        "title": "Recent Projects",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.claude",
+        "title": "Open Claude Code",
+        "icon": "$(sparkle)",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.run",
+        "title": "Run File",
+        "icon": "$(play)",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.debug",
+        "title": "Debug File",
+        "icon": "$(debug-alt)",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.env.reveal",
+        "title": "Environments and Packages",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.autocomplete.toggle",
+        "title": "Turn Suggestions On or Off",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.autocomplete.setup",
+        "title": "Set Up AI Suggestions",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.board.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.connect",
+        "title": "Connect",
+        "icon": "$(plug)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.disconnect",
+        "title": "Disconnect",
+        "icon": "$(debug-disconnect)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.run",
+        "title": "Run File on Board",
+        "icon": "$(circuit-board)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.stop",
+        "title": "Stop Program",
+        "icon": "$(debug-stop)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.restart",
+        "title": "Restart Program (Soft Reset)",
+        "icon": "$(debug-restart)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.reset",
+        "title": "Reset Board",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.info",
+        "title": "Board Information",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.upload",
+        "title": "Copy to Board",
+        "icon": "$(cloud-upload)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.saveAsMain",
+        "title": "Save as main.py on Board",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.flash",
+        "title": "Install MicroPython or CircuitPython",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.plot",
+        "title": "Plot Live Data",
+        "icon": "$(graph-line)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.download",
+        "title": "Save to Computer",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.newFile",
+        "title": "New File",
+        "icon": "$(new-file)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.newFolder",
+        "title": "New Folder",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.rename",
+        "title": "Rename",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.delete",
+        "title": "Delete",
+        "category": "Board"
+      },
+      {
+        "command": "copper.cpp.new",
+        "title": "New Project",
+        "category": "Board C++"
+      },
+      {
+        "command": "copper.cpp.build",
+        "title": "Build",
+        "icon": "$(check)",
+        "category": "Board C++"
+      },
+      {
+        "command": "copper.cpp.upload",
+        "title": "Build and Upload",
+        "icon": "$(arrow-up)",
+        "category": "Board C++"
+      },
+      {
+        "command": "copper.cpp.monitor",
+        "title": "Serial Monitor",
+        "category": "Board C++"
+      },
+      {
+        "command": "copper.cpp.library",
+        "title": "Add Library",
+        "category": "Board C++"
+      },
+      {
+        "command": "copper.cpp.index",
+        "title": "Refresh Autocomplete",
+        "category": "Board C++"
+      },
+      {
+        "command": "copper.cpp.clean",
+        "title": "Clean",
+        "category": "Board C++"
+      },
+      {
+        "command": "copper.pi.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.add",
+        "title": "Add Pi or Server",
+        "icon": "$(add)",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.connect",
+        "title": "Connect",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.disconnect",
+        "title": "Disconnect",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.terminal",
+        "title": "Open Terminal",
+        "icon": "$(terminal)",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.terminalHere",
+        "title": "Open Terminal Here",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.run",
+        "title": "Run File on Pi",
+        "icon": "$(remote)",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.deploy",
+        "title": "Send Folder",
+        "icon": "$(cloud-upload)",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.logs",
+        "title": "Live Logs",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.setupKey",
+        "title": "Set Up SSH Key",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.editConfig",
+        "title": "Edit SSH Config",
+        "icon": "$(gear)",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.reboot",
+        "title": "Restart",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.shutdown",
+        "title": "Shut Down",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.download",
+        "title": "Save to Computer",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.newFile",
+        "title": "New File",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.pi.delete",
+        "title": "Delete",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.fix",
+        "title": "Run the Suggested Terminal Fix",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.sheets",
+        "title": "Pinouts and Cheat Sheets",
+        "category": "Copper",
+        "icon": "$(book)"
+      },
+      {
+        "command": "copper.sheets.board",
+        "title": "Pinout"
+      },
+      {
+        "command": "copper.sheets.pi",
+        "title": "Pinout"
+      },
+      {
+        "command": "copper.pi.desktop",
+        "title": "Remote Desktop",
+        "category": "Pi",
+        "icon": "$(vm)"
+      },
+      {
+        "command": "copper.pi.vnc",
+        "title": "Connect to a VNC Server",
+        "category": "Pi"
+      },
+      {
+        "command": "copper.samples",
+        "title": "Pico Examples",
+        "category": "Board"
+      },
+      {
+        "command": "copper.maker",
+        "title": "Manufacturing Viewer",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.maker.board",
+        "title": "View Circuit Board (Gerber)"
+      },
+      {
+        "command": "copper.maker.text",
+        "title": "Open as Text"
+      },
+      {
+        "command": "copper.preview",
+        "title": "Preview Page",
+        "category": "Web",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "copper.prettier",
+        "title": "Format with Prettier",
+        "category": "Web"
+      },
+      {
+        "command": "copper.notebook.new",
+        "title": "New Notebook",
+        "category": "Notebook"
+      },
+      {
+        "command": "copper.notebook.restart",
+        "title": "Restart Python",
+        "category": "Notebook",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "copper.github.refresh",
+        "title": "Refresh",
+        "category": "GitHub",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "copper.github.signin",
+        "title": "Sign In",
+        "category": "GitHub"
+      },
+      {
+        "command": "copper.github.web",
+        "title": "Open on GitHub",
+        "category": "GitHub",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "copper.github.checkout",
+        "title": "Check Out",
+        "category": "GitHub",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "copper.github.newpr",
+        "title": "New Pull Request",
+        "category": "GitHub",
+        "icon": "$(add)"
+      },
+      {
+        "command": "copper.codeStyle",
+        "title": "Code Style (VS Code or Copper)",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.gitignore",
+        "title": "Fill In .gitignore",
+        "category": "Copper",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "copper.pi.only",
+        "title": "Only on the Pi"
+      },
+      {
+        "command": "copper.table.show",
+        "title": "Show as Table",
+        "icon": "$(table)"
+      },
+      {
+        "command": "copper.env.needs",
+        "title": "Find Packages This Folder Needs",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.board.backup",
+        "title": "Back Up Board and Compare",
+        "category": "Board",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "copper.pins.board",
+        "title": "Choose Board for Pin Check",
+        "category": "Board"
+      },
+      {
+        "command": "copper.beta",
+        "title": "Beta Features",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.sync.choose",
+        "title": "Sync on Save: Choose Where",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.git.open",
+        "title": "Git: Commit, Sync and History",
+        "category": "Copper",
+        "icon": "$(source-control)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "copper.board.download",
+          "when": "false"
+        },
+        {
+          "command": "copper.board.newFolder",
+          "when": "false"
+        },
+        {
+          "command": "copper.board.rename",
+          "when": "false"
+        },
+        {
+          "command": "copper.board.delete",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.disconnect",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.terminalHere",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.reboot",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.shutdown",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.download",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.newFile",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.delete",
+          "when": "false"
+        },
+        {
+          "command": "copper.sheets.board",
+          "when": "false"
+        },
+        {
+          "command": "copper.sheets.pi",
+          "when": "false"
+        },
+        {
+          "command": "copper.maker.text",
+          "when": "false"
+        },
+        {
+          "command": "copper.github.checkout",
+          "when": "false"
+        },
+        {
+          "command": "copper.github.refresh",
+          "when": "false"
+        },
+        {
+          "command": "copper.pi.only",
+          "when": "false"
+        },
+        {
+          "command": "copper.table.show",
+          "when": "resourceExtname =~ /^\\.[ct]sv$/i"
+        },
+        {
+          "command": "copper.sync.choose",
+          "when": "config.copper.beta.syncOnSave"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "copper.board.refresh",
+          "when": "view == copper.boards",
+          "group": "navigation@0"
+        },
+        {
+          "command": "copper.board.flash",
+          "when": "view == copper.boards",
+          "group": "1_more"
+        },
+        {
+          "command": "copper.cpp.new",
+          "when": "view == copper.boards",
+          "group": "1_more"
+        },
+        {
+          "command": "copper.samples",
+          "when": "view == copper.boards",
+          "group": "1_more"
+        },
+        {
+          "command": "copper.pi.add",
+          "when": "view == copper.pi",
+          "group": "navigation@0"
+        },
+        {
+          "command": "copper.pi.refresh",
+          "when": "view == copper.pi",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copper.pi.editConfig",
+          "when": "view == copper.pi",
+          "group": "1_more"
+        },
+        {
+          "command": "copper.sheets",
+          "when": "view == copper.boards || view == copper.pi",
+          "group": "navigation@9"
+        },
+        {
+          "command": "copper.github.newpr",
+          "when": "view == copper.github",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copper.github.refresh",
+          "when": "view == copper.github",
+          "group": "navigation@2"
+        },
+        {
+          "command": "copper.github.signin",
+          "when": "view == copper.github",
+          "group": "1"
+        },
+        {
+          "command": "copper.github.web",
+          "when": "view == copper.github",
+          "group": "1"
+        },
+        {
+          "command": "copper.git.open",
+          "when": "view == copper.github",
+          "group": "navigation@0"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "copper.board.stop",
+          "when": "view == copper.boards && viewItem == port-running",
+          "group": "inline@1"
+        },
+        {
+          "command": "copper.board.restart",
+          "when": "view == copper.boards && viewItem == port-open",
+          "group": "inline@1"
+        },
+        {
+          "command": "copper.board.disconnect",
+          "when": "view == copper.boards && viewItem =~ /^port-/",
+          "group": "inline@2"
+        },
+        {
+          "command": "copper.board.connect",
+          "when": "view == copper.boards && viewItem == port",
+          "group": "inline@1"
+        },
+        {
+          "command": "copper.board.plot",
+          "when": "view == copper.boards && viewItem =~ /^port-/",
+          "group": "1_a@1"
+        },
+        {
+          "command": "copper.board.info",
+          "when": "view == copper.boards && viewItem == port-open",
+          "group": "1_a@2"
+        },
+        {
+          "command": "copper.board.reset",
+          "when": "view == copper.boards && viewItem =~ /^port-/",
+          "group": "1_a@3"
+        },
+        {
+          "command": "copper.cpp.monitor",
+          "when": "view == copper.boards && viewItem =~ /^port/",
+          "group": "1_a@4"
+        },
+        {
+          "command": "copper.board.flash",
+          "when": "view == copper.boards && viewItem =~ /^port/",
+          "group": "2_b"
+        },
+        {
+          "command": "copper.board.newFile",
+          "when": "view == copper.boards && viewItem =~ /board-dir/",
+          "group": "inline"
+        },
+        {
+          "command": "copper.board.newFolder",
+          "when": "view == copper.boards && viewItem =~ /board-dir/",
+          "group": "1_a"
+        },
+        {
+          "command": "copper.board.download",
+          "when": "view == copper.boards && viewItem =~ /board-file/",
+          "group": "1_a"
+        },
+        {
+          "command": "copper.board.rename",
+          "when": "view == copper.boards && viewItem =~ /board-item/",
+          "group": "2_b"
+        },
+        {
+          "command": "copper.board.delete",
+          "when": "view == copper.boards && viewItem =~ /board-item/",
+          "group": "2_b"
+        },
+        {
+          "command": "copper.pi.terminal",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "inline@1"
+        },
+        {
+          "command": "copper.pi.deploy",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "inline@2"
+        },
+        {
+          "command": "copper.pi.connect",
+          "when": "view == copper.pi && viewItem == host",
+          "group": "1_a"
+        },
+        {
+          "command": "copper.pi.logs",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "1_a@1"
+        },
+        {
+          "command": "copper.pi.setupKey",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "1_a@2"
+        },
+        {
+          "command": "copper.pi.reboot",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "2_b"
+        },
+        {
+          "command": "copper.pi.shutdown",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "2_b"
+        },
+        {
+          "command": "copper.pi.disconnect",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "3_c"
+        },
+        {
+          "command": "copper.pi.terminalHere",
+          "when": "view == copper.pi && viewItem == remote-dir",
+          "group": "1_a"
+        },
+        {
+          "command": "copper.pi.newFile",
+          "when": "view == copper.pi && viewItem == remote-dir",
+          "group": "1_a"
+        },
+        {
+          "command": "copper.pi.download",
+          "when": "view == copper.pi && viewItem == remote-file",
+          "group": "1_a"
+        },
+        {
+          "command": "copper.pi.delete",
+          "when": "view == copper.pi && viewItem =~ /^remote-(file|dir)/",
+          "group": "2_b"
+        },
+        {
+          "command": "copper.sheets.board",
+          "when": "view == copper.boards && viewItem =~ /^port/",
+          "group": "9_info"
+        },
+        {
+          "command": "copper.sheets.pi",
+          "when": "view == copper.pi && viewItem =~ /^host/",
+          "group": "9_info"
+        },
+        {
+          "command": "copper.pi.desktop",
+          "when": "view == copper.pi && viewItem == host-on",
+          "group": "inline@2"
+        },
+        {
+          "command": "copper.pi.desktop",
+          "when": "view == copper.pi && viewItem =~ /^host/",
+          "group": "1_open"
+        },
+        {
+          "command": "copper.pi.vnc",
+          "when": "view == copper.pi && viewItem =~ /^host/",
+          "group": "1_open"
+        },
+        {
+          "command": "copper.github.checkout",
+          "when": "viewItem == copperPr",
+          "group": "inline"
+        },
+        {
+          "command": "copper.github.checkout",
+          "when": "viewItem == copperPr",
+          "group": "1"
+        },
+        {
+          "command": "copper.github.web",
+          "when": "viewItem =~ /^copper(Pr|Issue|Run)$/",
+          "group": "1"
+        },
+        {
+          "command": "copper.board.backup",
+          "when": "viewItem =~ /^port/",
+          "group": "2_files"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "copper.run",
+          "when": "resourceExtname =~ /^\\.(py|java|c|cc|cpp|js|html)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copper.debug",
+          "when": "resourceExtname =~ /^\\.(py|c|cc|cpp)$/",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "copper.run",
+          "when": "resourceExtname =~ /^\\.(py|java|c|cc|cpp|js|html)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copper.board.run",
+          "when": "resourceExtname == .py && copper.boardConnected",
+          "group": "navigation@2"
+        },
+        {
+          "command": "copper.board.stop",
+          "when": "copper.boardRunning",
+          "group": "navigation@3"
+        },
+        {
+          "command": "copper.claude",
+          "group": "navigation@9"
+        },
+        {
+          "command": "copper.preview",
+          "when": "resourceExtname =~ /^\\.(html?|svg)$/",
+          "group": "navigation@5"
+        },
+        {
+          "command": "copper.table.show",
+          "when": "resourceExtname =~ /^\\.[ct]sv$/i && activeEditor != copper.table && !activeCustomEditorId",
+          "group": "navigation@5"
+        },
+        {
+          "command": "copper.gitignore",
+          "when": "resourceFilename == .gitignore",
+          "group": "navigation@5"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "copper.board.upload",
+          "when": "resourceScheme == file",
+          "group": "7_copper"
+        },
+        {
+          "command": "copper.pi.run",
+          "when": "resourceExtname =~ /^\\.(py|sh|js|java|c|cpp)$/",
+          "group": "7_copper"
+        },
+        {
+          "submenu": "copper.maker",
+          "when": "explorerResourceIsFolder || resourceExtname =~ /^\\.(zip|gbr|ger|gtl|gbl|gts|gbs|gto|gbo|gko|gm1|drl|xln|stl|step|stp|3mf|obj|gcode|nc|ngc|tap)$/i",
+          "group": "3_copper"
+        },
+        {
+          "command": "copper.preview",
+          "when": "resourceExtname =~ /^\\.(html?|svg)$/",
+          "group": "navigation@5"
+        }
+      ],
+      "copper.maker": [
+        {
+          "command": "copper.maker.board",
+          "group": "1"
+        },
+        {
+          "command": "copper.maker.text",
+          "when": "!explorerResourceIsFolder && resourceExtname != .zip",
+          "group": "2"
+        }
+      ],
+      "notebook/toolbar": [
+        {
+          "command": "copper.notebook.restart",
+          "group": "navigation@5",
+          "when": "notebookType == jupyter-notebook"
+        }
+      ],
+      "copper/tools": [
+        {
+          "command": "copper.maker",
+          "group": "1_view@1"
+        },
+        {
+          "command": "copper.preview",
+          "group": "1_view@2"
+        },
+        {
+          "command": "copper.notebook.new",
+          "group": "1_view@3"
+        },
+        {
+          "command": "copper.env.reveal",
+          "group": "2_python@1"
+        },
+        {
+          "command": "copper.env.needs",
+          "group": "2_python@2"
+        },
+        {
+          "command": "copper.gitignore",
+          "group": "2_python@3"
+        },
+        {
+          "command": "copper.board.flash",
+          "group": "3_boards@1"
+        },
+        {
+          "command": "copper.sheets",
+          "group": "3_boards@2"
+        },
+        {
+          "command": "copper.samples",
+          "group": "3_boards@3"
+        },
+        {
+          "command": "copper.claude",
+          "group": "4_more@1"
+        },
+        {
+          "command": "copper.codeStyle",
+          "group": "4_more@2"
+        },
+        {
+          "command": "copper.home",
+          "group": "4_more@3"
+        },
+        {
+          "command": "copper.board.backup",
+          "group": "3_boards@4"
+        },
+        {
+          "command": "copper.pins.board",
+          "group": "3_boards@5"
+        },
+        {
+          "command": "copper.beta",
+          "group": "5_beta"
+        },
+        {
+          "command": "copper.git.open",
+          "group": "1_view@4"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "key": "ctrl+f5",
+        "command": "copper.run",
+        "when": "editorTextFocus && !inDebugMode"
+      },
+      {
+        "key": "f5",
+        "command": "copper.debug",
+        "when": "editorTextFocus && !inDebugMode && resourceExtname =~ /^\\.(py|c|cc|cpp|java)$/"
+      },
+      {
+        "key": "ctrl+alt+b",
+        "command": "copper.board.run"
+      },
+      {
+        "key": "ctrl+alt+p",
+        "command": "copper.pi.run"
+      },
+      {
+        "key": "ctrl+alt+c",
+        "command": "copper.claude"
+      },
+      {
+        "key": "ctrl+alt+u",
+        "command": "copper.cpp.upload"
+      },
+      {
+        "key": "alt+\\",
+        "command": "editor.action.inlineSuggest.trigger",
+        "when": "editorTextFocus"
+      },
+      {
+        "key": "ctrl+alt+f",
+        "command": "copper.fix"
+      },
+      {
+        "key": "ctrl+alt+k",
+        "command": "copper.sheets"
+      },
+      {
+        "key": "ctrl+alt+m",
+        "command": "copper.maker"
+      }
+    ],
+    "configuration": {
+      "title": "Copper",
+      "properties": {
+        "copper.autocomplete.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show gray suggestions while typing."
+        },
+        "copper.autocomplete.delay": {
+          "type": "number",
+          "default": 350,
+          "minimum": 0,
+          "description": "Milliseconds to wait after typing before a suggestion appears."
+        },
+        "copper.autocomplete.maxLines": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Longest AI suggestion, in lines."
+        },
+        "copper.autocomplete.model": {
+          "type": "string",
+          "default": "",
+          "description": "Ollama model for AI suggestions. Empty picks an installed code model."
+        },
+        "copper.autocomplete.ollamaUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "scope": "application",
+          "description": "Address of Ollama. Code near the cursor is sent there."
+        },
+        "copper.boards.extraPorts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Serial ports to list even though they are not USB."
+        },
+        "copper.pi.deployIgnore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".git",
+            ".venv",
+            "venv",
+            "__pycache__",
+            "node_modules",
+            ".pio",
+            "build",
+            ".vscode",
+            ".theia"
+          ],
+          "description": "Names that Send Folder leaves out."
+        },
+        "copper.updateRepo": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "GitHub repository (owner/name) to check for new versions of Copper."
+        },
+        "python.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "Python used by this project. Set it from the Python Environments panel."
+        },
+        "copper.terminal.suggestions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Offer the right command after a typing slip in the terminal."
+        },
+        "copper.codeStyle": {
+          "type": "string",
+          "enum": [
+            "VS Code",
+            "Copper"
+          ],
+          "default": "VS Code",
+          "description": "Colors, font and spacing of code."
+        },
+        "copper.pi.modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "More Python modules that only exist on the Raspberry Pi. Problems about them move to the note at the end of the Problems list."
+        },
+        "copper.folder.suggestions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Look for missing Python packages when a folder is opened."
+        },
+        "copper.pins.check": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn about pins that are used twice or that the board does not have."
+        },
+        "copper.pins.board": {
+          "type": "string",
+          "default": "",
+          "enum": [
+            "",
+            "pico",
+            "pico2",
+            "esp32",
+            "esp32s2",
+            "esp32s3",
+            "esp32c3",
+            "esp32c6"
+          ],
+          "description": "The board that the code in this folder is for."
+        },
+        "copper.beta.syncOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Beta. Each file you save is also sent to a Pi or a board. Choose where in the status bar."
+        },
+        "copper.git.askClaude": {
+          "type": "boolean",
+          "default": false,
+          "description": "Ask Claude for a commit message each time the Git window opens or the changes differ. Sends the changed lines to Anthropic through Claude Code and uses your Claude plan."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "copper-boards",
+          "title": "Boards",
+          "icon": "media/board.svg"
+        },
+        {
+          "id": "copper-pi",
+          "title": "Pi and Servers",
+          "icon": "media/pi.svg"
+        },
+        {
+          "id": "copper-envs",
+          "title": "Python Environments",
+          "icon": "media/env.svg"
+        }
+      ]
+    },
+    "views": {
+      "copper-boards": [
+        {
+          "id": "copper.boards",
+          "name": "Boards"
+        }
+      ],
+      "copper-pi": [
+        {
+          "id": "copper.pi",
+          "name": "Computers"
+        }
+      ],
+      "copper-envs": [
+        {
+          "id": "copper.envs.open",
+          "name": "Environments"
+        }
+      ],
+      "scm": [
+        {
+          "id": "copper.github",
+          "name": "GitHub",
+          "initialSize": 1,
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "copper.table",
+        "displayName": "Table",
+        "selector": [
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          },
+          {
+            "filenamePattern": "*.npy"
+          },
+          {
+            "filenamePattern": "*.npz"
+          },
+          {
+            "filenamePattern": "*.xlsx"
+          },
+          {
+            "filenamePattern": "*.xlsm"
+          },
+          {
+            "filenamePattern": "*.CSV"
+          },
+          {
+            "filenamePattern": "*.XLSX"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "copper.model",
+        "displayName": "3D Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.stl"
+          },
+          {
+            "filenamePattern": "*.step"
+          },
+          {
+            "filenamePattern": "*.stp"
+          },
+          {
+            "filenamePattern": "*.3mf"
+          },
+          {
+            "filenamePattern": "*.obj"
+          },
+          {
+            "filenamePattern": "*.ply"
+          },
+          {
+            "filenamePattern": "*.iges"
+          },
+          {
+            "filenamePattern": "*.igs"
+          },
+          {
+            "filenamePattern": "*.brep"
+          },
+          {
+            "filenamePattern": "*.gcode"
+          },
+          {
+            "filenamePattern": "*.gco"
+          },
+          {
+            "filenamePattern": "*.nc"
+          },
+          {
+            "filenamePattern": "*.ngc"
+          },
+          {
+            "filenamePattern": "*.tap"
+          },
+          {
+            "filenamePattern": "*.STL"
+          },
+          {
+            "filenamePattern": "*.STEP"
+          },
+          {
+            "filenamePattern": "*.STP"
+          },
+          {
+            "filenamePattern": "*.3MF"
+          },
+          {
+            "filenamePattern": "*.OBJ"
+          },
+          {
+            "filenamePattern": "*.GCODE"
+          },
+          {
+            "filenamePattern": "*.NC"
+          }
+        ]
+      },
+      {
+        "viewType": "copper.gerber",
+        "displayName": "Board Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.gbr"
+          },
+          {
+            "filenamePattern": "*.ger"
+          },
+          {
+            "filenamePattern": "*.gtl"
+          },
+          {
+            "filenamePattern": "*.gbl"
+          },
+          {
+            "filenamePattern": "*.gts"
+          },
+          {
+            "filenamePattern": "*.gbs"
+          },
+          {
+            "filenamePattern": "*.gto"
+          },
+          {
+            "filenamePattern": "*.gbo"
+          },
+          {
+            "filenamePattern": "*.gtp"
+          },
+          {
+            "filenamePattern": "*.gbp"
+          },
+          {
+            "filenamePattern": "*.gko"
+          },
+          {
+            "filenamePattern": "*.gm1"
+          },
+          {
+            "filenamePattern": "*.gml"
+          },
+          {
+            "filenamePattern": "*.g[1-9]"
+          },
+          {
+            "filenamePattern": "*.gp[1-9]"
+          },
+          {
+            "filenamePattern": "*.drl"
+          },
+          {
+            "filenamePattern": "*.drd"
+          },
+          {
+            "filenamePattern": "*.pho"
+          },
+          {
+            "filenamePattern": "*.xln"
+          },
+          {
+            "filenamePattern": "*.exc"
+          },
+          {
+            "filenamePattern": "*.cmp"
+          },
+          {
+            "filenamePattern": "*.sol"
+          },
+          {
+            "filenamePattern": "*.stc"
+          },
+          {
+            "filenamePattern": "*.sts"
+          },
+          {
+            "filenamePattern": "*.plc"
+          },
+          {
+            "filenamePattern": "*.pls"
+          },
+          {
+            "filenamePattern": "*.GBR"
+          },
+          {
+            "filenamePattern": "*.GTL"
+          },
+          {
+            "filenamePattern": "*.GBL"
+          },
+          {
+            "filenamePattern": "*.GTS"
+          },
+          {
+            "filenamePattern": "*.GBS"
+          },
+          {
+            "filenamePattern": "*.GTO"
+          },
+          {
+            "filenamePattern": "*.GBO"
+          },
+          {
+            "filenamePattern": "*.GTP"
+          },
+          {
+            "filenamePattern": "*.GBP"
+          },
+          {
+            "filenamePattern": "*.GKO"
+          },
+          {
+            "filenamePattern": "*.GM1"
+          },
+          {
+            "filenamePattern": "*.GML"
+          },
+          {
+            "filenamePattern": "*.DRL"
+          },
+          {
+            "filenamePattern": "*.XLN"
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "copper",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "python"
+      },
+      {
+        "language": "c"
+      },
+      {
+        "language": "cpp"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "copper-python",
+        "label": "Python",
+        "languages": [
+          "python"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string"
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object"
+              },
+              "python": {
+                "type": "string"
+              },
+              "module": {
+                "type": "string"
+              },
+              "justMyCode": {
+                "type": "boolean"
+              },
+              "console": {
+                "enum": [
+                  "integratedTerminal",
+                  "internalConsole"
+                ]
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "copper-python",
+            "request": "launch",
+            "name": "Python",
+            "program": "${file}"
+          }
+        ]
+      },
+      {
+        "type": "copper-cpp",
+        "label": "C++",
+        "languages": [
+          "c",
+          "cpp"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string"
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "copper-cpp",
+            "request": "launch",
+            "name": "C++",
+            "program": "${file}"
+          }
+        ]
+      }
+    ],
+    "languages": [
+      {
+        "id": "cpp",
+        "extensions": [
+          ".ino"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "python",
+        "path": "./snippets/python.json"
+      },
+      {
+        "language": "java",
+        "path": "./snippets/java.json"
+      },
+      {
+        "language": "cpp",
+        "path": "./snippets/cpp.json"
+      },
+      {
+        "language": "html",
+        "path": "./snippets/html.json"
+      },
+      {
+        "language": "jinja-html",
+        "path": "./snippets/html.json"
+      }
+    ],
+    "themes": [
+      {
+        "id": "Copper Dark",
+        "label": "Copper Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/dark.json"
+      },
+      {
+        "id": "Copper Light",
+        "label": "Copper Light",
+        "uiTheme": "vs",
+        "path": "./themes/light.json"
+      },
+      {
+        "id": "Copper Dark (Copper code)",
+        "label": "Copper Dark (Copper code)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/dark-copper.json"
+      },
+      {
+        "id": "Copper Light (Copper code)",
+        "label": "Copper Light (Copper code)",
+        "uiTheme": "vs",
+        "path": "./themes/light-copper.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "copper-files",
+        "label": "Copper Files",
+        "path": "./themes/files.json"
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "copper.envs.open",
+        "contents": "Python versions, environments and packages open in their own window.\n[Open](command:copper.env.reveal)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "copper.maker",
+        "label": "Manufacturing Viewer"
+      }
+    ]
+  },
+  "dependencies": {
+    "serialport": "^13.0.0",
+    "ssh2": "^2.0.0",
+    "ws": "^8.23.4"
+  }
+}

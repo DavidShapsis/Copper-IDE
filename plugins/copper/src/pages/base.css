@@ -1,0 +1,95 @@
+:root {
+  --accent: var(--vscode-button-background);
+  --line: var(--vscode-widget-border, #8883);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font: 13px/1.45 var(--vscode-font-family);
+  color: var(--vscode-foreground);
+  margin: 0;
+  padding: 12px;
+}
+h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+p {
+  margin: 0 0 10px;
+}
+.dim {
+  color: var(--vscode-descriptionForeground);
+}
+button {
+  font: inherit;
+  color: var(--vscode-button-foreground);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+button.quiet {
+  background: transparent;
+  color: var(--vscode-foreground);
+  border-color: var(--line);
+}
+button.quiet:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+input,
+select {
+  font: inherit;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--line));
+  border-radius: 8px;
+  padding: 5px 9px;
+  width: 100%;
+}
+label {
+  display: block;
+  margin: 0 0 4px;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.row > .grow {
+  flex: 1;
+  min-width: 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+td,
+th {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+code {
+  font-family: var(--vscode-editor-font-family);
+}

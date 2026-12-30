@@ -1,0 +1,288 @@
+// Small memory and CPU fixes to Theia, applied before every build. Each one checks that the code still looks as expected.
+const fs = require('fs');
+const path = require('path');
+const T = path.join(__dirname, '../node_modules/@theia');
+
+function patch(file, from, to) {
+  const f = path.join(T, file);
+  const s = fs.readFileSync(f, 'utf8');
+  if (s.includes(to)) {
+    return;
+  }
+  if (s.split(from).length !== 2) {
+    throw new Error(`Theia changed, so this fix needs a new look: ${file}`);
+  }
+  fs.writeFileSync(
+    f,
+    s.replace(from, () => to),
+  );
+}
+
+// Keeps schemas as objects. Theia turned the 5 MB settings schema into text four times on every change and kept all copies.
+patch(
+  'core/lib/browser/json-schema-store.js',
+  'return this._schemas.get(uri.toString());',
+  "const schema = this._schemas.get(uri.toString()); return schema === undefined || typeof schema === 'string' ? schema : JSON.stringify(schema);",
+);
+patch(
+  'core/lib/browser/json-schema-store.js',
+  "this._schemas.set(uri.toString(), typeof schema === 'string' ? schema : JSON.stringify(schema));",
+  'this._schemas.set(uri.toString(), schema);',
+);
+// Loads a panel's page when the panel is first shown. Theia started a browser process for panels that were never opened.
+patch(
+  'plugin-ext/lib/main/browser/webview/webview.js',
+  'super.onBeforeAttach(msg);\n        this.doShow();',
+  'super.onBeforeAttach(msg);\n        let hidden = false; for (let w = this; w; w = w.parent) hidden = hidden || w.isHidden;\n        if (!hidden) this.doShow();',
+);
+// Checks terminal output once it pauses, not after every burst.
+patch(
+  'plugin-ext/lib/main/browser/terminal-main.js',
+  'this.extProxy.$reportOutputMatch(observerId, result.map(value => value));\n            }\n        });',
+  'this.extProxy.$reportOutputMatch(observerId, result.map(value => value));\n            }\n        }, 120);',
+);
+// Ctrl+` brings the terminal tab forward. The first press used to open the panel with Problems in front of it.
+patch(
+  'terminal/lib/browser/terminal-frontend-contribution.js',
+  "this.shell.expandPanel('bottom');\n            terminals[0].activate();",
+  "this.shell.expandPanel('bottom');\n            this.shell.bottomPanel.activateWidget(terminals.find(t => t.isVisible) ?? terminals[0]);",
+);
+// JSON support starts from the Copper extension when a JSON file is on screen, not for the settings file that stays open in the background.
+for (const p of ['json-language-features', 'configuration-editing', 'npm']) {
+  const f = path.join(__dirname, '../plugins', p, 'package.json');
+  const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+  d.activationEvents = d.activationEvents.filter(e => !/^onLanguage:(jsonc?|snippets)$/.test(e));
+  fs.writeFileSync(f, JSON.stringify(d));
+}
+// The question about a new folder, in Copper's words. The choices do the same as before.
+for (const [from, to] of [
+  ["No, I don't trust the authors", 'No, keep it restricted'],
+  ['Yes, I trust the authors', 'Yes, trust this folder'],
+  ['Do you trust the authors of the files in this folder?', 'Do you trust this folder?'],
+]) {
+  const q = from.includes("'") ? '"' : "'";
+  patch(
+    'workspace/lib/browser/workspace-trust-dialog.js',
+    `nls.localizeByDefault(${q}${from}${q})`,
+    `'${to}'`,
+  );
+}
+// Copper windows that open in front of the app, see popup.js.
+{
+  const f = path.join(T, 'plugin-ext/lib/main/browser/webviews-main.js');
+  const W = 'plugin-ext/lib/main/browser/webviews-main.js';
+  const mark = '// COPPER POPUP\n';
+  const s = fs.readFileSync(f, 'utf8').split(mark)[0];
+  fs.writeFileSync(
+    f,
+    s.trimEnd() + '\n' + mark + fs.readFileSync(path.join(__dirname, 'popup.js'), 'utf8'),
+  );
+  patch(
+    W,
+    "import debounce from '@theia/core/shared/lodash.debounce';",
+    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport debounce from '@theia/core/shared/lodash.debounce';",
+  );
+  patch(
+    W,
+    'this.shell = container.get(ApplicationShell);',
+    'this.shell = container.get(ApplicationShell);\n        watchCopperButtons(container.get(CommandRegistry), this.shell, container.get(HoverService));',
+  );
+  patch(
+    W,
+    'addOrReattachWidget(widget, showOptions) {',
+    'addOrReattachWidget(widget, showOptions) {\n        if (isCopperPopup(widget)) { showCopperPopup(widget); return; }',
+  );
+  patch(
+    W,
+    'if (!widget || widget.isDisposed) {\n            return;\n        }',
+    'if (!widget || widget.isDisposed) {\n            return;\n        }\n        if (isCopperPopup(widget)) { showCopperPopup(widget); return; }',
+  );
+}
+// Lets the notebook toolbar take the Restart button.
+patch(
+  'plugin-ext/lib/main/browser/menus/vscode-theia-menu-mappings.js',
+  "    'terminal/context',\n    'terminal/title/context'\n];",
+  "    'terminal/context',\n    'notebook/toolbar',\n    'copper/tools',\n    'terminal/title/context'\n];",
+);
+patch(
+  'plugin-ext/lib/main/browser/menus/vscode-theia-menu-mappings.js',
+  'codeToTheiaMappings = new Map([',
+  "codeToTheiaMappings = new Map([\n    ['notebook/toolbar', [['notebook', 'toolbar']]],\n    ['copper/tools', [['menubar', '8_copper']]],",
+);
+// The run button follows the cell: it stayed on Stop until the next click.
+patch(
+  'notebook/lib/browser/service/notebook-context-manager.js',
+  "NOTEBOOK_CELL_EXECUTION_STATE, e.changed?.state ?? 'idle');",
+  "NOTEBOOK_CELL_EXECUTION_STATE, e.changed?.state ?? 'idle');\n                this.scopedStore.setContext('copperCellRun', this.copperRuns = (this.copperRuns ?? 0) + 1);",
+);
+// A section opened for the first time gets a useful height instead of two rows.
+patch(
+  'core/lib/browser/view-container.js',
+  'fullSize = Math.max((part.uncollapsedSize || 0) - this.options.headerSize, part.minSize);',
+  'fullSize = Math.max((part.uncollapsedSize > 60 ? part.uncollapsedSize : Math.min(260, this.parent.node.offsetHeight / 3)) - this.options.headerSize, part.minSize);',
+);
+// Faster start: the settings list of each language ([python], [java], ...) is built when something reads it, not for all languages at every start.
+patch(
+  'core/lib/common/preferences/preference-schema-service.js',
+  `            schema.properties[\`[\${overrideIdentifier}]\`] = overrideSchema;
+            for (const [key, property] of this.properties.entries()) {
+                if (property.overridable && this.isValidInScope(key, scope)) {
+                    overrideSchema.properties[key] = { ...property, default: this.getDefaultValue(key, overrideIdentifier) };
+                }
+            }`,
+  `            schema.properties[\`[\${overrideIdentifier}]\`] = overrideSchema;
+            const build = () => {
+                const all = {};
+                for (const [key, property] of this.properties.entries()) {
+                    if (property.overridable && this.isValidInScope(key, scope)) {
+                        all[key] = { ...property, default: this.getDefaultValue(key, overrideIdentifier) };
+                    }
+                }
+                Object.defineProperty(overrideSchema, 'properties', { value: all, enumerable: true, configurable: true, writable: true });
+                return all;
+            };
+            Object.defineProperty(overrideSchema, 'properties', { get: build, enumerable: true, configurable: true });`,
+);
+patch(
+  'core/lib/common/preferences/preference-schema-service.js',
+  `                overrideSchema.properties[key] = { ...property, default: this.getDefaultValue(key, overrideIdentifier) };
+            }
+        }
+    }
+    `,
+  `                if (!Object.getOwnPropertyDescriptor(overrideSchema, 'properties').get) overrideSchema.properties[key] = { ...property, default: this.getDefaultValue(key, overrideIdentifier) };
+            }
+        }
+    }
+    `,
+);
+patch(
+  'core/lib/common/preferences/preference-schema-service.js',
+  '                        delete value.properties[key];',
+  "                        if (!Object.getOwnPropertyDescriptor(value, 'properties').get) delete value.properties[key];",
+);
+// Faster start: the Keyboard Shortcuts page fills its list when it is opened. It did so at every start, although it was closed.
+patch(
+  'keymaps/lib/browser/keybindings-widget.js',
+  '        this.updateItemsAndRerender = debounce(() => {\n            this.items',
+  '        this.updateItemsAndRerender = debounce(() => {\n            if (!this.isAttached) return;\n            this.items',
+);
+patch(
+  'keymaps/lib/browser/keybindings-widget.js',
+  '    onAfterAttach(msg) {\n        super.onAfterAttach(msg);\n',
+  '    onAfterAttach(msg) {\n        super.onAfterAttach(msg);\n        this.updateItemsAndRerender();\n',
+);
+// The Tools menu, filled by plugins/copper.
+patch(
+  'core/lib/browser/common-frontend-contribution.js',
+  "registry.registerSubmenu(CommonMenus.HELP, nls.localizeByDefault('Help'));",
+  "registry.registerSubmenu(CommonMenus.HELP, nls.localizeByDefault('Help'));\n        registry.registerSubmenu(['menubar', '8_copper'], 'Tools');",
+);
+// Lets Copper look at problems before they are shown, and lets its note about Pi-only imports open the right file.
+patch(
+  'plugin-ext/lib/plugin/languages/diagnostics.js',
+  '    setDiagnosticsForUri(uri, diagnostics) {\n',
+  '    setDiagnosticsForUri(uri, diagnostics) {\n        if (globalThis.copperProblems) diagnostics = globalThis.copperProblems(this.collectionName, uri, diagnostics);\n',
+);
+patch(
+  'plugin-ext/lib/plugin/languages/diagnostics.js',
+  '    setDiagnostics(entries) {\n',
+  '    setDiagnostics(entries) {\n        if (globalThis.copperProblems) entries = entries.map(([u, d]) => [u, globalThis.copperProblems(this.collectionName, u, d)]);\n',
+);
+patch(
+  'markers/lib/browser/marker-tree.js',
+  '            uri: parent.uri,\n            marker\n',
+  "            uri: parent.uri.scheme === 'copper-pi' && marker.data.relatedInformation?.length ? new URI(marker.data.relatedInformation[0].location.uri) : parent.uri,\n            marker\n",
+);
+patch(
+  'markers/lib/browser/marker-tree.js',
+  '            existing.marker = marker;\n',
+  "            existing.marker = marker;\n            if (parent.uri.scheme === 'copper-pi' && marker.data.relatedInformation?.length) existing.uri = new URI(marker.data.relatedInformation[0].location.uri);\n",
+);
+// Faint hints such as "not accessed" stay in the editor and out of the Problems list, as in VS Code.
+patch(
+  'markers/lib/browser/marker-tree.js',
+  '        const existing = this.getNode(id);\n        const markers = this.markerManager.findMarkers({ uri });',
+  "        const existing = this.getNode(id);\n        const markers = this.markerManager.findMarkers({ uri }).filter(m => m.data?.severity !== 4 || uri.scheme === 'copper-pi');",
+);
+patch(
+  'markers/lib/browser/marker-tree.js',
+  '                const existing = this.getNode(id);\n                const markers = this.markerManager.findMarkers({ uri });',
+  "                const existing = this.getNode(id);\n                const markers = this.markerManager.findMarkers({ uri }).filter(m => m.data?.severity !== 4 || uri.scheme === 'copper-pi');\n                if (!markers.length) continue;",
+);
+// The Pi note is a note, not a thumbs up, and it has no folder.
+patch(
+  'markers/lib/browser/problem/problem-widget.js',
+  "default: return `${codicon('thumbsup')} hint`;",
+  "default: return `${codicon('info')} hint`;",
+);
+patch(
+  'markers/lib/browser/problem/problem-widget.js',
+  '        const description = this.toNodeDescription(node);\n        // Use',
+  "        const description = node.uri.scheme === 'copper-pi' ? 'not a problem on this computer' : this.toNodeDescription(node);\n        // Use",
+);
+// The loading screen stays until Copper's own extension answers, so every button works from the first moment. A question on screen ends the wait, and so do 15 seconds.
+patch(
+  'plugin-ext/lib/main/browser/command-registry-main.js',
+  '    $registerHandler(id) {\n',
+  "    $registerHandler(id) {\n        if (id === 'copper.home') { globalThis.copperUp = true; globalThis.copperReady?.(); }\n",
+);
+patch(
+  'plugin-ext/lib/main/browser/command-registry-main.js',
+  '    $unregisterHandler(id) {\n',
+  "    $unregisterHandler(id) {\n        if (id === 'copper.home') globalThis.copperUp = false;\n",
+);
+patch(
+  'core/lib/electron-browser/window/electron-frontend-application-state.js',
+  '        window.electronTheiaCore.applicationStateChanged(state);',
+  `        const tell = () => window.electronTheiaCore.applicationStateChanged(state);
+        if (state !== 'ready' || globalThis.copperUp) return tell();
+        let told = false; const eyes = new MutationObserver(() => { if (document.querySelector('.dialogOverlay')) go(); }), go = () => { if (told) return; told = true; eyes.disconnect(); clearTimeout(late); tell(); }, late = setTimeout(go, 15000);
+        globalThis.copperReady = go; eyes.observe(document.body, { childList: true, subtree: true }); if (document.querySelector('.dialogOverlay')) go();`,
+);
+// After sleep the window picks up its old connection. What is said in between is kept, up to 64 MB instead of 100 KB.
+patch(
+  'core/lib/common/messaging/socket-write-buffer.js',
+  'this.DEFAULT_DISCONNECTED_BUFFER_SIZE = 100 * 1024;',
+  'this.DEFAULT_DISCONNECTED_BUFFER_SIZE = 64 * 1024 * 1024;',
+);
+// A stray 0 under every notebook cell.
+patch(
+  'notebook/lib/browser/view/notebook-code-cell-view.js',
+  'this.statusBarItems?.length && this.renderStatusBarItems()',
+  '!!this.statusBarItems?.length && this.renderStatusBarItems()',
+);
+// The Testing page only fills with an extension for it, and none is built in. The code behind it stays, because other parts use it.
+for (const c of [
+  'TestViewContribution',
+  'TestRunViewContribution',
+  'TestResultViewContribution',
+  'TestOutputViewContribution',
+]) {
+  patch(
+    'test/lib/browser/view/test-view-frontend-module.js',
+    `    bindViewContribution(bind, ${c});`,
+    `    bind(${c}).toSelf().inSingletonScope();`,
+  );
+}
+patch(
+  'test/lib/browser/view/test-view-frontend-module.js',
+  '    bind(FrontendApplicationContribution).toService(TestViewContribution);\n    bind(TabBarToolbarContribution).toService(TestViewContribution);\n    bind(TabBarToolbarContribution).toService(TestRunViewContribution);\n',
+  '    // no Testing page in Copper\n',
+);
+// Theia does not redraw the menu bar when an extension adds items to it, so a menu could stay empty, and an empty menu
+// ignores the mouse. An empty menu now fills itself when the mouse or keyboard reaches the bar.
+patch(
+  'core/lib/browser/menu/browser-menu-plugin.js',
+  '    async activateMenu(label, ...labels) {',
+  `    handleEvent(event) {
+        for (const menu of this.menus) {
+            if (menu instanceof DynamicMenuWidget && menu.items.length === 0) {
+                menu.updateSubMenus(menu.effectiveMenuPath, menu, menu.menu, menu.options.commands, menu.contextMatcher, menu.options.context);
+            }
+        }
+        super.handleEvent(event);
+    }
+    async activateMenu(label, ...labels) {`,
+);
+console.log('Theia fixes are in place');

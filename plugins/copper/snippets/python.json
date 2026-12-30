@@ -1,0 +1,43 @@
+{
+ "Flask route": {
+  "prefix": "route",
+  "body": [
+   "@app.route(\"/${1:path}\")",
+   "def ${2:name}():",
+   "    return render_template(\"${3:page}.html\")$0"
+  ]
+ },
+ "Flask JSON route": {
+  "prefix": "routejson",
+  "body": [
+   "@app.post(\"/api/${1:name}\")",
+   "def ${2:name}():",
+   "    data = request.get_json()",
+   "    return {\"ok\": True}$0"
+  ]
+ },
+ "MicroPython pin": {
+  "prefix": "pin",
+  "body": [
+   "${1:led} = Pin(${2:2}, Pin.${3|OUT,IN|})$0"
+  ]
+ },
+ "MicroPython I2C": {
+  "prefix": "i2c",
+  "body": [
+   "i2c = I2C(${1:0}, sda=Pin(${2:0}), scl=Pin(${3:1}), freq=400_000)",
+   "print(i2c.scan())$0"
+  ]
+ },
+ "Main block": {
+  "prefix": "main",
+  "body": [
+   "def main():",
+   "    $0",
+   "",
+   "",
+   "if __name__ == \"__main__\":",
+   "    main()"
+  ]
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "Arduino sketch": {
+  "prefix": "sketch",
+  "body": [
+   "#include <Arduino.h>",
+   "",
+   "void setup() {",
+   "    Serial.begin(115200);",
+   "    $1",
+   "}",
+   "",
+   "void loop() {",
+   "    $0",
+   "}"
+  ]
+ },
+ "Timer without delay": {
+  "prefix": "every",
+  "body": [
+   "static uint32_t last = 0;",
+   "if (millis() - last >= ${1:1000}) {",
+   "    last = millis();",
+   "    $0",
+   "}"
+  ]
+ }
+}

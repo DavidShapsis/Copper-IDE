@@ -1,0 +1,180 @@
+{
+  "private": true,
+  "name": "copper-ide",
+  "productName": "Copper",
+  "version": "0.4.7",
+  "description": "A Windows IDE for Python, Java, C++, microcontrollers and Raspberry Pi",
+  "author": "David Shapsis",
+  "license": "EPL-2.0",
+  "main": "main.cjs",
+  "theia": {
+    "target": "electron",
+    "frontend": {
+      "config": {
+        "applicationName": "Copper",
+        "reloadOnReconnect": true,
+        "defaultTheme": {
+          "light": "Copper Light",
+          "dark": "Copper Dark"
+        },
+        "defaultIconTheme": "copper-files",
+        "electron": {
+          "windowOptions": {
+            "title": "Copper"
+          },
+          "splashScreenOptions": {
+            "content": "resources/splash.html",
+            "width": 440,
+            "height": 350,
+            "minDuration": 2300
+          },
+          "showWindowEarly": false
+        },
+        "preferences": {
+          "workbench.colorTheme": "Copper Dark",
+          "window.titleBarStyle": "custom",
+          "window.menuBarVisibility": "classic",
+          "editor.fontSize": 14,
+          "editor.fontFamily": "Consolas, 'Droid Sans Mono', monospace",
+          "editor.minimap.enabled": false,
+          "editor.fontLigatures": false,
+          "editor.smoothScrolling": true,
+          "editor.cursorBlinking": "smooth",
+          "editor.stickyScroll.enabled": false,
+          "editor.renderLineHighlight": "line",
+          "editor.bracketPairColorization.enabled": true,
+          "editor.inlineSuggest.enabled": true,
+          "editor.quickSuggestionsDelay": 150,
+          "editor.acceptSuggestionOnEnter": "off",
+          "editor.acceptSuggestionOnCommitCharacter": false,
+          "editor.suggest.preview": false,
+          "editor.quickSuggestions": {
+            "other": "on",
+            "comments": "off",
+            "strings": "off"
+          },
+          "editor.suggestSelection": "first",
+          "editor.wordBasedSuggestions": "matchingDocuments",
+          "editor.parameterHints.enabled": true,
+          "editor.snippetSuggestions": "bottom",
+          "files.autoSave": "off",
+          "files.watcherExclude": {
+            "**/.git/objects/**": true,
+            "**/node_modules/**": true,
+            "**/.venv/**": true,
+            "**/.pio/**": true,
+            "**/__pycache__/**": true
+          },
+          "files.exclude": {
+            "**/.git": true,
+            "**/__pycache__": true
+          },
+          "search.exclude": {
+            "**/node_modules": true,
+            "**/.venv": true,
+            "**/.pio": true
+          },
+          "terminal.integrated.fontSize": 13,
+          "git.autofetch": false,
+          "git.openRepositoryInParentFolders": "never",
+          "basedpyright.analysis.typeCheckingMode": "standard",
+          "basedpyright.analysis.diagnosticSeverityOverrides": {
+            "reportMissingModuleSource": "none"
+          },
+          "basedpyright.analysis.diagnosticMode": "openFilesOnly",
+          "basedpyright.analysis.inlayHints.variableTypes": false,
+          "basedpyright.analysis.inlayHints.callArgumentNames": false,
+          "basedpyright.analysis.inlayHints.functionReturnTypes": false,
+          "basedpyright.analysis.inlayHints.genericTypes": false,
+          "clangd.arguments": [
+            "--header-insertion=never",
+            "--background-index"
+          ],
+          "clangd.checkUpdates": false,
+          "java.jdt.ls.vmargs": "-XX:+UseSerialGC -Xmx1G -Xms100m",
+          "redhat.telemetry.enabled": false,
+          "telemetry.telemetryLevel": "off",
+          "extensions.ignoreRecommendations": true,
+          "security.workspace.trust.enabled": true,
+          "basedpyright.importStrategy": "useBundled",
+          "terminal.integrated.fontFamily": "Consolas, 'Droid Sans Mono', monospace",
+          "terminal.integrated.defaultProfile.windows": "PowerShell",
+          "terminal.integrated.profiles.windows": {
+            "PowerShell": {
+              "path": "${env:windir}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+              "args": [
+                "-NoLogo"
+              ]
+            },
+            "PowerShell 7": {
+              "path": "${env:ProgramFiles}\\PowerShell\\7\\pwsh.exe",
+              "args": [
+                "-NoLogo"
+              ]
+            },
+            "Command Prompt": {
+              "path": "${env:windir}\\System32\\cmd.exe"
+            },
+            "Git Bash": {
+              "path": "${env:ProgramFiles}\\Git\\bin\\bash.exe"
+            }
+          },
+          "typescript.tsserver.useSyntaxServer": "never"
+        }
+      }
+    },
+    "backend": {
+      "config": {
+        "frontendConnectionTimeout": -1
+      }
+    }
+  },
+  "dependencies": {
+    "@theia/bulk-edit": "1.78.1",
+    "@theia/callhierarchy": "1.78.1",
+    "@theia/console": "1.78.1",
+    "@theia/core": "1.78.1",
+    "@theia/debug": "1.78.1",
+    "@theia/editor": "1.78.1",
+    "@theia/editor-preview": "1.78.1",
+    "@theia/electron": "1.78.1",
+    "@theia/file-search": "1.78.1",
+    "@theia/filesystem": "1.78.1",
+    "@theia/keymaps": "1.78.1",
+    "@theia/markers": "1.78.1",
+    "@theia/messages": "1.78.1",
+    "@theia/mini-browser": "1.78.1",
+    "@theia/monaco": "1.78.1",
+    "@theia/navigator": "1.78.1",
+    "@theia/notebook": "1.78.1",
+    "@theia/outline-view": "1.78.1",
+    "@theia/output": "1.78.1",
+    "@theia/plugin-ext": "1.78.1",
+    "@theia/plugin-ext-vscode": "1.78.1",
+    "@theia/preferences": "1.78.1",
+    "@theia/process": "1.78.1",
+    "@theia/property-view": "1.78.1",
+    "@theia/scm": "1.78.1",
+    "@theia/search-in-workspace": "1.78.1",
+    "@theia/secondary-window": "1.78.1",
+    "@theia/task": "1.78.1",
+    "@theia/terminal": "1.78.1",
+    "@theia/test": "1.78.1",
+    "@theia/timeline": "1.78.1",
+    "@theia/typehierarchy": "1.78.1",
+    "@theia/userstorage": "1.78.1",
+    "@theia/variable-resolver": "1.78.1",
+    "@theia/workspace": "1.78.1",
+    "electron": "45.4.1"
+  },
+  "devDependencies": {
+    "@theia/cli": "1.78.1",
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0"
+  },
+  "scripts": {
+    "build": "node scripts/add-stubs.cjs && node scripts/patch-theia.cjs && theia build --mode production && node scripts/finish-frontend.cjs && node scripts/ascii.cjs",
+    "start": "electron main.cjs",
+    "test": "cd plugins/copper && for t in logic fix ssh webviews pincheck git scan message; do node test/$t.test.cjs || exit 1; done"
+  }
+}

@@ -1,0 +1,460 @@
+/* Copper's look: rounded cards on a dark frame, pill tabs, filled side buttons. Appearance only: nothing here moves or hides a control.
+   Colors come from plugins/copper/themes, icons from icons.ttf. */
+@font-face {
+  font-family: 'Droid Sans Mono';
+  src: url(droid-sans-mono.woff2) format('woff2');
+} /* what VS Code asks for on Linux; Windows has Consolas */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400;
+  src: url(jetbrains-mono-latin-400-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20C0;
+  src: url(jetbrains-mono-latin-ext-400-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400;
+  font-style: italic;
+  src: url(jetbrains-mono-latin-400-italic.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 700;
+  src: url(jetbrains-mono-latin-700-normal.woff2) format('woff2');
+}
+:root {
+  --theia-private-horizontal-tab-height: 38px;
+  --theia-statusBar-height: 26px;
+  --theia-private-menubar-height: 36px;
+  --theia-private-sidebar-icon-size: 21px;
+  --theia-private-menu-item-height: 27px;
+  --copper-frame: var(--theia-activityBar-background);
+  --copper-on: var(--theia-button-foreground);
+  --copper: var(--theia-button-background);
+}
+
+/* Cards */
+#theia-app-shell,
+#theia-left-right-split-panel,
+#theia-bottom-split-panel {
+  background: var(--copper-frame);
+}
+#theia-main-content-panel,
+#theia-bottom-content-panel,
+.theia-app-sidebar-container + .lm-Panel,
+#theia-right-content-panel > .lm-Panel:not(.theia-app-sidebar-container) {
+  border: 3px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 14px;
+  overflow: clip !important;
+}
+.theia-app-sidebar-container + .lm-Panel,
+#theia-right-content-panel > .lm-Panel:not(.theia-app-sidebar-container) {
+  background-color: var(--theia-sideBar-background);
+}
+#theia-left-content-panel > .lm-Panel.theia-app-sidebar-container,
+#theia-right-content-panel > .lm-Panel.theia-app-sidebar-container {
+  border: none !important;
+}
+#theia-left-content-panel.theia-mod-collapsed > .lm-Panel,
+#theia-right-content-panel.theia-mod-collapsed > .lm-Panel {
+  border-width: 0 !important;
+}
+#theia-bottom-content-panel .lm-TabBar {
+  border-top: none;
+}
+
+/* Side buttons */
+.lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current,
+.lm-TabBar.theia-app-sides .lm-TabBar-tab:hover {
+  background: none;
+  box-shadow: none;
+}
+.lm-TabBar.theia-app-sides .lm-TabBar-tab::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px;
+  border-radius: 12px;
+  pointer-events: none;
+}
+.lm-TabBar.theia-app-sides .lm-TabBar-tab:hover::before {
+  background: var(--theia-button-secondaryBackground);
+}
+.lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current::before {
+  background: var(--copper);
+}
+.lm-TabBar.theia-app-sides .lm-TabBar-tab > .theia-tab-icon-label {
+  position: relative;
+}
+.lm-TabBar.theia-app-sides .lm-mod-current .lm-TabBar-tabIcon,
+.lm-TabBar.theia-app-sides .lm-mod-current .lm-TabBar-tabIcon:hover {
+  color: var(--copper-on);
+}
+.lm-TabBar.theia-app-sides .lm-mod-current .lm-TabBar-tabIcon:not(.codicon) {
+  background-color: var(--copper-on) !important;
+}
+.lm-TabBar.theia-app-sides .lm-mod-current .theia-badge-decorator-sidebar {
+  background: var(--theia-foreground);
+  color: var(--copper-frame);
+}
+
+/* Tabs */
+#theia-main-content-panel .lm-TabBar.theia-app-centers .lm-TabBar-tab,
+#theia-bottom-content-panel .lm-TabBar.theia-app-centers .lm-TabBar-tab {
+  border: solid transparent;
+  border-width: 5px 2px;
+  background-clip: padding-box !important;
+  border-radius: 11px / 14px;
+  box-shadow: none !important;
+}
+#theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab.lm-mod-current {
+  background: var(--theia-tab-activeBackground);
+}
+.lm-TabBar.theia-app-centers .lm-TabBar-tab:hover:not(.lm-mod-current) {
+  background: var(--theia-list-hoverBackground) !important;
+  background-clip: padding-box !important;
+}
+.lm-TabBar.theia-app-centers .lm-TabBar-tab.lm-mod-current .lm-TabBar-tabLabel {
+  font-weight: 500;
+}
+.lm-TabBar.theia-app-centers .lm-TabBar-content {
+  padding-left: 4px;
+}
+.lm-TabBar-toolbar .item,
+.lm-TabBar-toolbar .item > div {
+  border-radius: 7px;
+}
+
+/* Side panel */
+.theia-sidepanel-toolbar .theia-sidepanel-title {
+  text-transform: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.theia-view-container-part-header,
+.theia-view-container .part > .theia-header {
+  text-transform: none;
+}
+.theia-view-container .part > .theia-header {
+  font-size: 12px;
+  font-weight: 600;
+}
+.theia-TreeNode,
+.theia-Tree:focus .theia-TreeContainer.focused::before {
+  border-radius: 8px;
+}
+
+/* Title and status bars */
+#theia-top-panel,
+#theia-statusBar {
+  border: none;
+}
+.lm-MenuBar-item {
+  border-radius: 8px;
+  padding: 1px 9px;
+}
+#theia-statusBar .area {
+  gap: 2px;
+}
+#theia-statusBar .area.left {
+  padding-left: 10px;
+}
+#theia-statusBar .area.right {
+  padding-right: 10px;
+}
+#theia-statusBar .area .element {
+  margin: 2px 0;
+  padding: 0 5px;
+  border-radius: 9px;
+}
+#theia-statusBar .area .element.hasCommand:hover {
+  background: var(--theia-button-secondaryBackground);
+  color: var(--theia-foreground);
+}
+
+/* Menus, dialogs, pop-ups, inputs */
+.lm-Menu {
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.lm-Menu-item.lm-mod-active > div:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.lm-Menu-item.lm-mod-active > div:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.lm-Widget.dialogOverlay .dialogBlock {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.lm-Widget.dialogOverlay .dialogTitle {
+  background: none;
+}
+.theia-button,
+.monaco-button {
+  border-radius: 9px !important;
+}
+.theia-input,
+.theia-select,
+.monaco-inputbox,
+.theia-select-component {
+  border-radius: 8px !important;
+}
+.quick-input-widget {
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4) !important;
+}
+.quick-input-list .monaco-list-row {
+  border-radius: 9px !important;
+}
+.monaco-editor .suggest-widget,
+.monaco-editor .suggest-details-container,
+.monaco-hover,
+.monaco-editor .find-widget,
+.monaco-editor .parameter-hints-widget {
+  border-radius: 11px !important;
+  overflow: hidden;
+}
+.monaco-editor .suggest-widget .monaco-list-row {
+  border-radius: 8px;
+}
+.theia-notification-list-item-container,
+.theia-notifications-container .theia-notification-list {
+  border-radius: 12px;
+}
+.monaco-scrollable-element > .scrollbar > .slider,
+.ps__thumb-y,
+.ps__thumb-x {
+  border-radius: 8px !important;
+}
+.quick-input-widget .monaco-inputbox,
+.quick-input-widget .monaco-inputbox > .ibwrapper,
+.quick-input-widget .monaco-inputbox .input {
+  border-radius: 10px !important;
+}
+
+/* Windows in front of the app */
+.copper-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 8, 7, 0.55);
+}
+.copper-popup-box {
+  display: flex;
+  flex-direction: column;
+  width: min(860px, 92vw);
+  height: min(620px, 86vh);
+  background: var(--theia-editor-background);
+  color: var(--theia-foreground);
+  border: 1px solid var(--theia-widget-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+.copper-popup-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 14px 14px 10px 20px;
+}
+.copper-popup-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.copper-popup-head button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.copper-popup-head button:hover {
+  background: var(--theia-button-secondaryBackground);
+}
+.copper-popup-head button:focus-visible {
+  outline: 1px solid var(--theia-focusBorder);
+}
+.copper-popup-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.copper-popup-body > .lm-Widget {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.theia-webview,
+.theia-webview:focus,
+.theia-webview iframe,
+.theia-Tree,
+.theia-TreeContainer {
+  outline: none !important;
+}
+#theia-top-panel,
+#theia-app-shell {
+  overflow: clip !important;
+} /* 'clip' cannot be scrolled by accident, 'hidden' can */
+
+/* The floating viewer window */
+.copper-popup.float {
+  background: none;
+  pointer-events: none;
+  display: block;
+  z-index: 1050;
+}
+.copper-popup.float .copper-popup-box {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.5);
+}
+.copper-popup.float .copper-popup-head {
+  cursor: move;
+  touch-action: none;
+  padding: 9px 10px 7px 18px;
+  user-select: none;
+}
+.copper-popup-box.full {
+  border-radius: 0;
+}
+.copper-popup-box.full .copper-popup-edge {
+  display: none;
+}
+.copper-popup-box.full .copper-popup-head {
+  cursor: default;
+}
+.copper-popup-box.moving .copper-popup-body {
+  pointer-events: none;
+}
+.copper-popup-edge {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+.copper-popup-edge.n,
+.copper-popup-edge.s {
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  cursor: ns-resize;
+}
+.copper-popup-edge.e,
+.copper-popup-edge.w {
+  top: 12px;
+  bottom: 12px;
+  width: 6px;
+  cursor: ew-resize;
+}
+.copper-popup-edge.n {
+  top: 0;
+}
+.copper-popup-edge.s {
+  bottom: 0;
+}
+.copper-popup-edge.e {
+  right: 0;
+}
+.copper-popup-edge.w {
+  left: 0;
+}
+.copper-popup-edge.ne,
+.copper-popup-edge.nw,
+.copper-popup-edge.se,
+.copper-popup-edge.sw {
+  width: 20px;
+  height: 20px;
+}
+.copper-popup-edge.ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.copper-popup-edge.nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.copper-popup-edge.se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+.copper-popup-edge.sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+[id='mini-browser.preview'] {
+  display: none !important;
+} /* Copper has its own live preview */
+.theia-badge-decorator-horizontal {
+  color: var(--theia-badge-foreground) !important;
+} /* it was dark on dark */
+.copper-popup-box.wide {
+  width: min(1160px, 94vw);
+  height: min(740px, 88vh);
+}
+.copper-note {
+  position: fixed;
+  left: 62px;
+  bottom: 40px;
+  z-index: 1200;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--theia-widget-border);
+  background: var(--theia-notifications-background);
+  color: var(--theia-notifications-foreground);
+  box-shadow: 0 6px 24px #0006;
+}
+.copper-note button {
+  margin: 0;
+}
+.copper-note .codicon {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+/* The title takes the space the menu leaves. It used to lie over the menu in small windows, and as the part that drags the window it swallowed the clicks. */
+#theia-top-panel > .lm-MenuBar {
+  flex: none;
+}
+#theia-custom-title,
+#theia-custom-title.relative,
+#theia-custom-title.hidden {
+  position: relative;
+  left: auto !important;
+  transform: none;
+  visibility: visible;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  margin: 2px 156px 0 12px;
+}
+.theia-app-sides .lm-TabBar-tab[id='shell-tab-test-view-container'] {
+  display: none !important;
+} /* still in the saved layout of older versions */
