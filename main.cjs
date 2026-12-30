@@ -35,6 +35,7 @@ try {
 }
 require('electron').app.on('session-created', s => s.setSpellCheckerEnabled(false)); // otherwise it downloads dictionaries that nothing here uses
 if (process.platform === 'linux') {
+  process.env.THEIA_NO_SPLASH ||= '1'; // the window shows the loading screen itself, because ChromeOS does not reliably show a separate one
   require('electron').app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 } // lets the 3D viewer draw without a graphics card, as in Linux on a Chromebook
 require('electron').app.commandLine.appendSwitch(

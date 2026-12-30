@@ -75,17 +75,22 @@ for (const [from, to] of [
   const s = fs.readFileSync(f, 'utf8').split(mark)[0];
   fs.writeFileSync(
     f,
-    s.trimEnd() + '\n' + mark + fs.readFileSync(path.join(__dirname, 'popup.js'), 'utf8'),
+    s.trimEnd() +
+      '\n' +
+      mark +
+      ['popup.js', 'layout.js']
+        .map(x => fs.readFileSync(path.join(__dirname, x), 'utf8'))
+        .join('\n'),
   );
   patch(
     W,
     "import debounce from '@theia/core/shared/lodash.debounce';",
-    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport debounce from '@theia/core/shared/lodash.debounce';",
+    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
   );
   patch(
     W,
     'this.shell = container.get(ApplicationShell);',
-    'this.shell = container.get(ApplicationShell);\n        watchCopperButtons(container.get(CommandRegistry), this.shell, container.get(HoverService));',
+    'this.shell = container.get(ApplicationShell);\n        watchCopperButtons(container.get(CommandRegistry), this.shell, container.get(HoverService));\n        arrangeCopper({ commands: container.get(CommandRegistry), shell: this.shell, menus: container.get(MenuModelRegistry), toolbars: container.get(TabBarToolbarRegistry) });',
   );
   patch(
     W,
@@ -235,10 +240,49 @@ patch(
 patch(
   'core/lib/electron-browser/window/electron-frontend-application-state.js',
   '        window.electronTheiaCore.applicationStateChanged(state);',
-  `        const tell = () => window.electronTheiaCore.applicationStateChanged(state);
+  `        const tell = () => { window.electronTheiaCore.applicationStateChanged(state); if (state === 'ready') globalThis.copperReveal?.(); };
         if (state !== 'ready' || globalThis.copperUp) return tell();
         let told = false; const eyes = new MutationObserver(() => { if (document.querySelector('.dialogOverlay')) go(); }), go = () => { if (told) return; told = true; eyes.disconnect(); clearTimeout(late); tell(); }, late = setTimeout(go, 15000);
         globalThis.copperReady = go; eyes.observe(document.body, { childList: true, subtree: true }); if (document.querySelector('.dialogOverlay')) go();`,
+);
+// The loading screen inside the window goes away at that same moment. On Linux it is the only one, so there it stays a moment even on a fast computer.
+patch(
+  'core/lib/browser/frontend-application.js',
+  `            window.requestAnimationFrame(() => {
+                startupElem.classList.add('theia-hidden');
+                const preloadStyle = window.getComputedStyle(startupElem);
+                const transitionDuration = parseCssTime(preloadStyle.transitionDuration, 0);
+                window.setTimeout(() => this.removeStartupIndicator(startupElem), transitionDuration);
+                resolve();
+            });`,
+  `            globalThis.copperReveal = () => {
+                const first = /Linux/.test(navigator.platform) && performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+                window.setTimeout(() => {
+                    startupElem.classList.add('theia-hidden');
+                    const transitionDuration = parseCssTime(window.getComputedStyle(startupElem).transitionDuration, 0);
+                    window.setTimeout(() => this.removeStartupIndicator(startupElem), transitionDuration);
+                }, first ? Math.max(0, 1300 - performance.now()) : 0);
+            };
+            window.requestAnimationFrame(() => resolve());`,
+);
+// On Linux the window opens at once with the loading screen in it, and the app loads behind the same picture.
+patch(
+  'core/lib/electron-main/electron-main-application.js',
+  'if (this.isShowWindowEarly() || this.isShowSplashScreen()) {',
+  "if (this.isShowWindowEarly() || this.isShowSplashScreen() || process.platform === 'linux') {",
+);
+patch(
+  'core/lib/electron-main/electron-main-application.js',
+  '                this.initialWindow = await this.createWindow({ ...options });\n',
+  `                this.initialWindow = await this.createWindow({ ...options });
+                if (process.platform === 'linux') this.initialWindow.loadFile(path.join(this.globals.THEIA_APP_PROJECT_PATH, 'resources/splash.html'), { hash: 'full' }).catch(() => { });
+`,
+);
+// The bottom bar leaves out what is rarely needed there. The settings menu has the file settings, and the Git window the rest.
+patch(
+  'core/lib/browser/status-bar/status-bar.js',
+  '    async setElement(id, entry) {\n',
+  '    async setElement(id, entry) {\n        if (/^(editor-status-(cursor-position|encoding|eol|tabbing-config)|scm\\.status\\.\\d+|bottom-panel-toggle)$/.test(id)) return;\n',
 );
 // After sleep the window picks up its old connection. What is said in between is kept, up to 64 MB instead of 100 KB.
 patch(

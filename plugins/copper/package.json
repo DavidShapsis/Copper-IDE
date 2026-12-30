@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "publisher": "copper",
   "license": "MIT",
   "engines": {

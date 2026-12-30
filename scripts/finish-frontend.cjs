@@ -28,15 +28,29 @@ for (const w of fs.readdirSync(look).filter(x => x.endsWith('.woff2'))) {
   fs.copyFileSync(path.join(look, w), path.join(out, w));
 }
 const link = '<link rel="stylesheet" href="./copper.css">';
+// The loading screen inside the window shows the same as resources/splash.html, over the whole window.
+const splash = fs.readFileSync(path.join(__dirname, '../resources/splash.html'), 'utf8');
+const loading = splash.match(/<main.*<\/main>/s)[0];
+const rules = splash
+  .match(/<style>(.*)<\/style>/s)[1]
+  .replace(/html,body\{.*?\}html.*?\}main:target\{.*?\}/, '');
+const frames = rules.match(/@keyframes \w+\{(?:[^{}]*\{[^{}]*\})+\}/g);
+const loadingStyle =
+  frames.join('') +
+  `.theia-preload{${frames.reduce((css, f) => css.replace(f, ''), rules)}main{width:100%;border:0;border-radius:0}main>*{animation:none}}`;
 let h = fs
   .readFileSync(f, 'utf8')
   .replace(/<style id="copper">.*?<\/style>\n?(<script>.*?<\/script>\n?)?/s, '')
-  .replace(link, '');
+  .replace(link, '')
+  .replace(
+    /<div class="theia-preload">.*?<\/div>/s,
+    () => `<div class="theia-preload">${loading}</div>`,
+  );
 fs.writeFileSync(
   f,
   h.replace(
     '</head>',
-    `<style id="copper">.theia-icon{background:${url(small)} center/18px no-repeat;width:18px!important;margin:7px 8px 7px 15px!important}.theia-preload{background:#0b100f ${url(full)} center/96px no-repeat!important}.theia-preload::after{display:none!important}.theia-aboutDialog::before{content:"";flex:none;display:block;width:72px;height:72px;background:${url(full)} center/contain no-repeat;margin-bottom:8px}</style>\n<script>try { if (!/light/i.test(localStorage.getItem('theme') || '')) localStorage.setItem('theme', 'dark'); } catch {} // start dark until the Copper theme is loaded\n</script>\n${link}</head>`,
+    `<style id="copper">.theia-icon{background:${url(small)} center/18px no-repeat;width:18px!important;margin:7px 8px 7px 15px!important}.theia-preload{background:#121917!important}${loadingStyle}.theia-preload::after{display:none!important}.theia-aboutDialog::before{content:"";flex:none;display:block;width:72px;height:72px;background:${url(full)} center/contain no-repeat;margin-bottom:8px}</style>\n<script>try { if (!/light/i.test(localStorage.getItem('theme') || '')) localStorage.setItem('theme', 'dark'); } catch {} // start dark until the Copper theme is loaded\n</script>\n${link}</head>`,
   ),
 );
 const s = path.join(out, 'secondary-window.html');

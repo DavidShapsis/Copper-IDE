@@ -19,8 +19,28 @@ function json() {
   }
 }
 
+/** Shows the version in the bottom left corner. A click opens the release page. */
+function version(ctx) {
+  const item = vscode.window.createStatusBarItem(
+    'copper.version',
+    vscode.StatusBarAlignment.Left,
+    100000,
+  );
+  item.name = 'Copper version';
+  item.text = `Copper ${ctx.extension.packageJSON.version}`;
+  item.tooltip = 'Show all Copper releases';
+  item.command = {
+    title: 'Copper releases',
+    command: 'vscode.open',
+    arguments: [vscode.Uri.parse('https://github.com/DavidShapsis/Copper-IDE/releases')],
+  };
+  item.show();
+  ctx.subscriptions.push(item);
+}
+
 exports.activate = ctx => {
   U.init(ctx);
+  version(ctx);
   ctx.subscriptions.push(vscode.window.onDidChangeVisibleTextEditors(json));
   json();
   const clangd = U.res('clangd', 'bin', U.exe('clangd'));

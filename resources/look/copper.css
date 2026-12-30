@@ -453,7 +453,66 @@
   flex: 1 1 0;
   min-width: 0;
   max-width: none;
-  margin: 2px 156px 0 12px;
+  margin: 2px 8px 0 12px;
+}
+
+/* Settings and accounts, at the top right */
+#theia-top-panel > .copper-chip.theia-sidebar-menu {
+  flex: none;
+  flex-direction: row-reverse;
+  align-self: center;
+  margin-right: 10px;
+  overflow: hidden;
+  border: 1px solid var(--theia-panel-border);
+  border-radius: 12px;
+  background: var(--theia-input-background);
+  -webkit-app-region: no-drag;
+}
+#theia-top-panel:has(#window-controls) > .copper-chip {
+  margin-right: 148px;
+}
+.copper-chip.theia-sidebar-menu i {
+  padding: 3px 10px;
+  background: none;
+  font-size: 15px;
+}
+.copper-chip .theia-sidebar-menu-item:hover {
+  background: var(--theia-toolbar-hoverBackground);
+}
+
+/* The minimized panel */
+#copper-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  max-height: 28px;
+  padding: 0 10px;
+  overflow: hidden;
+  background: var(--theia-activityBar-background);
+}
+#copper-strip.lm-mod-hidden {
+  display: none;
+}
+#copper-strip button {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--theia-foreground);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#copper-strip button:hover {
+  background: var(--theia-button-secondaryBackground);
 }
 .theia-app-sides .lm-TabBar-tab[id='shell-tab-test-view-container'] {
   display: none !important;

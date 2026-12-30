@@ -31,6 +31,8 @@ Copper is an early version. It has been tested on Linux and through a Windows co
 | Run the suggested terminal fix | Ctrl+Alt+F |
 | New Jupyter notebook | Home |
 | View a 3D model or Gerber from anywhere | Ctrl+Alt+M |
+| Settings, accounts, file encoding and indentation | The two icons at the top right |
+| Hide the terminals without closing them | The down arrow in the panel. The strip at the bottom opens it again |
 | Everything else Copper adds | **Tools** menu |
 | Every command | Ctrl+Shift+P, then type Board, Pi or Copper |
 
