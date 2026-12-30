@@ -8,10 +8,13 @@ function arrangeCopper({ commands, shell, menus, toolbars }) {
   }
   copperArranged = true;
 
-  // Settings and accounts sit at the top right instead of the bottom of the side bar.
-  const chip = shell.leftPanelHandler.bottomMenu;
-  chip.addClass('copper-chip');
-  shell.topPanel.addWidget(chip);
+  // Settings and accounts sit at the top right instead of the bottom of the side bar. macOS has no bar there: its menu
+  // is at the top of the screen.
+  if (!/Mac/.test(navigator.platform)) {
+    const chip = shell.leftPanelHandler.bottomMenu;
+    chip.addClass('copper-chip');
+    shell.topPanel.addWidget(chip);
+  }
 
   // What the bottom bar used to show about the open file.
   const file = [...MANAGE_MENU, '0_copper_file'];

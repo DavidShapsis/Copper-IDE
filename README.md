@@ -10,8 +10,9 @@ Download the newest version from [Releases](https://github.com/DavidShapsis/Copp
 | --- | --- | --- |
 | Windows 11 (64-bit) | `Copper-<version>-win-x64.zip` | [WINDOWS.md](WINDOWS.md) |
 | Debian, Ubuntu or a Chromebook (Intel or AMD) | `Copper-<version>-linux-x64.deb` | [LINUX.md](LINUX.md) |
+| Mac with Apple silicon | `Copper-<version>-mac-arm64.dmg` | [MACOS.md](MACOS.md) |
 
-Copper is an early version. It has been tested on Linux and through a Windows compatibility layer (Wine), so problems on real computers and boards are possible.
+Copper is an early version. It has been tested on Linux, on a Mac and through a Windows compatibility layer (Wine), so problems on real computers and boards are possible.
 
 ## Everyday use
 
@@ -85,7 +86,17 @@ Code is formatted with Prettier, using `.prettierrc`.
 
 ## Building from source
 
-Needs Linux and Node 22. See `scripts/build-win.sh` and `scripts/build-linux.sh` for the download files it takes. Run `npm install --ignore-scripts`, `node scripts/prepare-native.cjs linux`, `npm run build`, then the script. `vendor/` holds prebuilt native modules.
+Needs Node 22, on Linux for the Windows and Linux packages and on macOS for the Mac one. `vendor/` holds prebuilt native modules.
+
+```
+npm ci --ignore-scripts
+npm ci --ignore-scripts --prefix plugins/copper
+npm rebuild @theia/ffmpeg
+node node_modules/electron/install.js
+scripts/get-plugins.sh Copper-<version>-linux-x64.deb
+```
+
+The last line takes the extensions that are not in this repository out of a released Linux package. Then run `scripts/build-linux.sh`, `scripts/build-win.sh` or `scripts/build-mac.sh`. The first lines of each script say which downloads it needs. `.github/workflows/mac.yml` shows all steps for the Mac version, which GitHub builds and tests on a real Mac.
 
 The loading screen is `resources/splash.html`. It stays for about 2 seconds at least (`minDuration` in `package.json`). The look is in `resources/look` (styles, icons, fonts), `plugins/copper/themes` (colors) and `plugins/copper/icons` (file icons). `scripts/make-icons.py` and `scripts/make-files.py` draw the icons. `scripts/make-viewers.cjs` bundles the viewers in `plugins/copper/viewers`.
 

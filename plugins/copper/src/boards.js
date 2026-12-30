@@ -478,7 +478,7 @@ class BoardFs {
 async function drives(test) {
   const roots = U.isWin
     ? [...'DEFGHIJKLMNOPQRSTUVWXYZ'].map(l => l + ':\\')
-    : ['/media', '/run/media', '/mnt/chromeos/removable'].flatMap(d => {
+    : ['/media', '/run/media', '/mnt/chromeos/removable', '/Volumes'].flatMap(d => {
         try {
           return fs.readdirSync(d).flatMap(n => {
             const p = path.join(d, n);

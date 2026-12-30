@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const isWin = process.platform === 'win32';
+const isMac = process.platform === 'darwin';
 const exe = n => (isWin ? n + '.exe' : n);
 let ctx;
 let channel;
@@ -216,6 +217,7 @@ const page = (body, script, css = '', connect = "'none'") => {
 /** What Copper knows about terminals it made: { kind, host, usable() }. */
 const terms = new WeakMap();
 module.exports = {
+  isMac,
   asset,
   terms,
   init,

@@ -8,6 +8,15 @@ const U = require('./util');
 const Envs = require('./envs');
 const { GdbAdapter } = require('./gdb');
 
+/** macOS has a /usr/bin/java that only says Java is missing. */
+const macStub = f =>
+  U.isMac &&
+  /^\/usr\/bin\/javac?$/.test(f) &&
+  !(
+    fs.existsSync('/Library/Java/JavaVirtualMachines') &&
+    fs.readdirSync('/Library/Java/JavaVirtualMachines').length
+  );
+
 /** Finds a program on PATH, plus where winget puts links, since a running app does not see PATH changes. */
 function which(n) {
   const dirs = [
@@ -18,7 +27,7 @@ function which(n) {
   for (const d of dirs) {
     for (const e of U.isWin ? ['.exe', '.cmd'] : ['']) {
       const f = path.join(d, n + e);
-      if (d && fs.existsSync(f)) {
+      if (d && fs.existsSync(f) && !macStub(f)) {
         return f;
       }
     }
@@ -86,6 +95,25 @@ function java() {
 }
 
 async function offer(what, id) {
+  if (U.isMac) {
+    const jdk = /JDK/.test(id);
+    const yes = await vscode.window.showInformationMessage(
+      `${what} is not installed.`,
+      {
+        modal: true,
+        detail: jdk
+          ? 'Get it from adoptium.net, then restart Copper.'
+          : 'macOS installs it with the command line tools.',
+      },
+      jdk ? 'Open adoptium.net' : 'Install',
+    );
+    if (yes && jdk) {
+      await vscode.env.openExternal(vscode.Uri.parse('https://adoptium.net'));
+    } else if (yes) {
+      await U.runTask(`Install ${what}`, 'xcode-select', ['--install']);
+    }
+    return false;
+  }
   const apt = /JDK/.test(id) ? 'default-jdk' : 'g++ gdb';
   if (
     (await vscode.window.showInformationMessage(
@@ -329,6 +357,11 @@ function activate(ctx) {
     }),
     vscode.debug.registerDebugAdapterDescriptorFactory('copper-cpp', {
       createDebugAdapterDescriptor: async session => {
+        if (U.isMac) {
+          // Apple's tools come with lldb instead of gdb, and it speaks the same language as the debugger view.
+          const { stdout } = await U.run('xcrun', ['-f', 'lldb-dap']);
+          return new vscode.DebugAdapterExecutable(stdout.trim(), []);
+        }
         const g = which('gdb');
         if (!g) {
           throw new Error(

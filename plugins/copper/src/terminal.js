@@ -105,8 +105,8 @@ async function check(text, term) {
     return;
   }
   const s = suggest(text, env(term));
-  if (!s) {
-    return;
+  if (!s || (U.isMac && !env(term).remote && /\bapt\b/.test(s.run?.join(' ')))) {
+    return; // macOS has no apt
   }
   let m = seen.get(term);
   if (!m) {

@@ -26,6 +26,12 @@ if (!fs.existsSync(now) && fs.existsSync(old)) {
     console.error('Could not bring over the old settings:', e.message);
   }
 }
+// An app opened from the Dock does not get the PATH of a terminal, so programs from Homebrew would be missing.
+if (process.platform === 'darwin') {
+  const dirs = (process.env.PATH || '').split(':');
+  const more = ['/opt/homebrew/bin', '/usr/local/bin'].filter(d => !dirs.includes(d));
+  process.env.PATH = [...more, ...dirs].join(':');
+}
 // Keeps compiled code between starts, which saves CPU time at launch for Copper and its language servers.
 process.env.NODE_COMPILE_CACHE ||= path.join(os.homedir(), '.copper', 'cache');
 try {

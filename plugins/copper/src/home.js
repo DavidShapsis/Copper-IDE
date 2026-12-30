@@ -58,7 +58,9 @@ async function install(id) {
         : U.runTask(`Install ${t.name}`, 'sh', [
             '-c',
             t.apt
-              ? `sudo apt-get update && sudo apt-get install -y ${t.apt}`
+              ? U.isMac
+                ? 'xcode-select --install; echo "Finish the installation in the window that opened."'
+                : `sudo apt-get update && sudo apt-get install -y ${t.apt}`
               : 'curl -fsSL https://claude.ai/install.sh | bash',
           ]))
     ) {

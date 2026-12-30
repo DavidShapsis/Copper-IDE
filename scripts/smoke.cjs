@@ -1,0 +1,192 @@
+// Starts a built Copper with an empty home folder and tries the main parts like a person would.
+// Usage: node scripts/smoke.cjs <program> <folder for pictures>. Needs playwright-core.
+const { chromium } = require('playwright-core');
+const { spawn, execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const [program, pictures] = process.argv.slice(2);
+const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'copper home ')));
+const project = path.join(home, 'My project');
+fs.mkdirSync(project, { recursive: true });
+fs.mkdirSync(pictures, { recursive: true });
+const file = (name, text) => fs.writeFileSync(path.join(project, name), text);
+file('main.py', "import sys\nname = 'é'\nopen('py-out.txt', 'w').write(name + sys.platform)\n");
+file(
+  'hello.cpp',
+  '#include <fstream>\nint main() {\n  int answer = 42;\n  std::ofstream("cpp-out.txt") << answer;\n}\n',
+);
+file(
+  'Hello.java',
+  'public class Hello {\n  public static void main(String[] a) {\n    int x = "text";\n  }\n}\n',
+);
+execFileSync('git', ['init', '-q'], { cwd: project });
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let bad = 0;
+const ok = (name, good, extra = '') => {
+  bad += good ? 0 : 1;
+  console.log(good ? 'PASS' : 'FAIL', name, String(extra).replace(/\s+/g, ' ').slice(0, 300));
+};
+const until = async (check, seconds) => {
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(300)) {
+    try {
+      const x = await check();
+      if (x) return x;
+    } catch {
+      /* not yet */
+    }
+  }
+};
+const read = name => fs.readFileSync(path.join(project, name), 'utf8');
+
+(async () => {
+  const log = fs.openSync(path.join(pictures, 'copper.log'), 'w');
+  const app = spawn(program, ['--remote-debugging-port=9555', project], {
+    env: { ...process.env, HOME: home, SHELL: process.env.SHELL || '/bin/zsh' },
+    stdio: ['ignore', log, log],
+  });
+  const started = Date.now();
+  const browser = await until(() => chromium.connectOverCDP('http://127.0.0.1:9555'), 60);
+  if (!browser) throw new Error('the app did not start');
+  const page = await until(
+    () =>
+      browser
+        .contexts()[0]
+        .pages()
+        .find(p => /frontend\/index/.test(p.url())),
+    60,
+  );
+  page.setDefaultTimeout(15000);
+  await page.evaluate(() => {
+    window.moveTo(0, 0);
+    window.resizeTo(screen.availWidth, screen.availHeight); // small windows hide some side icons
+  });
+  const shot = name =>
+    page.screenshot({ path: path.join(pictures, `${name}.png`) }).catch(() => {});
+  const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+  const command = async text => {
+    await page.keyboard.press(`${mod}+Shift+P`);
+    await wait(700);
+    await page.keyboard.type(text);
+    await wait(900);
+    await page.keyboard.press('Enter');
+    await wait(1500);
+  };
+  const open = async name => {
+    await page.keyboard.press(`${mod}+P`);
+    await wait(800);
+    await page.keyboard.type(name);
+    await wait(1800);
+    await page.keyboard.press('Enter');
+    await wait(2000);
+  };
+  const trust = page.locator('.dialogBlock button', { hasText: 'Yes' });
+  ok(
+    'asks to trust the folder',
+    await until(() => trust.count(), 60),
+    `${Date.now() - started} ms`,
+  );
+  await trust.click();
+  await wait(4000);
+  await shot('1-start');
+  const bar = () => page.locator('#theia-statusBar').innerText();
+  ok(
+    'version in the bottom bar',
+    await until(async () => /Copper \d+\.\d+\.\d+/.test(await bar()), 30),
+    await bar(),
+  );
+  ok('settings icon', await page.locator('.codicon-settings-gear:visible').count());
+  for (const [id, name] of [
+    ['copper-envs', 'Python environments'],
+    ['shell-tab-scm-view-container', 'Git window'],
+  ]) {
+    await page.locator(`.theia-app-left .lm-TabBar-tab[id$="${id}"]`).click();
+    ok(name, await until(() => page.locator('.copper-popup').count(), 15));
+    await wait(2500);
+    await shot(id);
+    await page.keyboard.press('Escape');
+    await wait(500);
+    await page
+      .locator('.copper-popup .codicon-close')
+      .first()
+      .click({ timeout: 1500 })
+      .catch(() => {});
+    await wait(500);
+  }
+  await open('main.py');
+  ok('opens a file', await page.locator('.lm-TabBar-tab', { hasText: 'main.py' }).count());
+  await page.keyboard.press('Control+F5');
+  ok(
+    'runs Python',
+    await until(() => read('py-out.txt').startsWith('é'), 120),
+    fs.existsSync(path.join(project, 'py-out.txt')) && read('py-out.txt'),
+  );
+  await shot('2-python');
+  await command('Create New Terminal');
+  await wait(3000);
+  await page.keyboard.type("echo typed-$((40+2)) > 'term out.txt'\n");
+  ok('terminal', await until(() => read('term out.txt').includes('typed-42'), 15));
+  await shot('3-terminal');
+  await page.locator('#theia-bottom-content-panel .codicon-chevron-down:visible').first().click();
+  ok('minimizes to the strip', await until(() => page.locator('#copper-strip').isVisible(), 5));
+  await page.locator('#copper-strip button').first().click();
+  await open('hello.cpp');
+  await page.keyboard.press('Control+F5');
+  ok('compiles and runs C++', await until(() => read('cpp-out.txt') === '42', 90));
+  await page
+    .locator('.view-line', { hasText: 'answer' })
+    .first()
+    .click()
+    .catch(async () =>
+      ok('sees the C++ file', false, await page.locator('#theia-main-content-panel').innerText()),
+    );
+  await page.keyboard.press('F9');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('F9');
+  await page.keyboard.press('F5');
+  ok(
+    'debugs C++',
+    await until(
+      () =>
+        page
+          .locator(
+            '.debug-top-stack-frame-line, .theia-debug-top-stack-frame, .codicon-debug-stackframe',
+          )
+          .count(),
+      60,
+    ),
+    (await page.locator('.theia-notification-message').allInnerTexts()).join(' | '),
+  );
+  await shot('4-debug');
+  await page.keyboard.press('Shift+F5');
+  await wait(1500);
+  await open('Hello.java');
+  ok(
+    'Java finds the error',
+    await until(
+      async () =>
+        !/^\s*0\s+0/.test((await bar()).replace(/Copper \S+/, '').trim()) &&
+        /[1-9]/.test((await bar()).replace(/Copper \S+/, '')),
+      150,
+    ),
+    await bar(),
+  );
+  await command('View: Toggle Problems');
+  await shot('5-java');
+  await command('Home');
+  await wait(2500);
+  await shot('6-home');
+  const problems = fs
+    .readFileSync(path.join(pictures, 'copper.log'), 'utf8')
+    .split('\n')
+    .filter(l => /Uncaught|terminating due|socket closed|exited unexpectedly/i.test(l));
+  ok('no crash in the log', !problems.length, problems.join(' | '));
+  app.kill();
+  console.log(bad ? `${bad} failed` : 'all passed');
+  process.exit(bad ? 1 : 0);
+})().catch(e => {
+  console.log('ERR', e.message);
+  process.exit(1);
+});

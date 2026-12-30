@@ -329,4 +329,17 @@ patch(
     }
     async activateMenu(label, ...labels) {`,
 );
+// node-pty reports the end of a program from native code. If a listener failed there, the whole background process was lost,
+// which happened on macOS. Out of that callback the failure is only logged.
+patch(
+  '../node-pty/lib/unixTerminal.js',
+  "                return;\n            }\n            _this.emit('exit', code, signal);\n        };",
+  "                return;\n            }\n            setImmediate(function () { _this.emit('exit', code, signal); });\n        };",
+);
+// On macOS, resizing a terminal whose program just ended took the whole background process down.
+patch(
+  '../node-pty/lib/unixTerminal.js',
+  '        pty.resize(this._fd, cols, rows',
+  '        if (!tty.isatty(this._fd)) return;\n        pty.resize(this._fd, cols, rows',
+);
 console.log('Theia fixes are in place');

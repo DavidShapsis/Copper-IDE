@@ -1,4 +1,4 @@
-// Puts platform specific native pieces in node_modules. Usage: node scripts/prepare-native.cjs <linux|win32>
+// Puts platform specific native pieces in node_modules. Usage: node scripts/prepare-native.cjs <linux|win32|darwin>
 // drivelist and native-keymap have no Windows prebuilds, so they are replaced by small JavaScript versions.
 const fs = require('fs');
 const path = require('path');
