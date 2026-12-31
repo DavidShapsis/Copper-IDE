@@ -1,0 +1,44 @@
+# The one button for a new version: Actions > Release > Run workflow.
+# Builds and tests all three versions, then publishes them with the notes from CHANGELOG.md. Runs only when started by hand.
+name: Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The version is new and has notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Releases are made from main"; exit 1; }
+          V=$(node -p 'require("./package.json").version')
+          grep -q "^## $V\$" CHANGELOG.md || { echo "::error::CHANGELOG.md has no notes for $V"; exit 1; }
+          if gh release view "v$V" > /dev/null 2>&1; then echo "::error::v$V is already published"; exit 1; fi
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Copper-*
+          path: out
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p 'require("./package.json").version'); ls -la out
+          for f in linux-x64.deb win-x64.zip mac-arm64.dmg; do test -s "out/Copper-$V-$f"; done
+          awk -v v="## $V" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          (cd out && sha256sum Copper-*) | sed '1i\\n### Checksums (SHA-256)\n```' >> notes.md; echo '```' >> notes.md
+          gh release create "v$V" out/Copper-* --target "$GITHUB_SHA" --title "Copper $V" --notes-file notes.md

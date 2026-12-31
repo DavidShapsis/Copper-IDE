@@ -2,6 +2,7 @@
 # Builds the Windows app on Linux. Usage: scripts/build-win.sh <electron-win32-x64.zip> <ffmpeg-win32-x64.zip> <clangd-windows.zip> <uv-windows.zip> <java-win32-x64.vsix> <output dir>
 set -euo pipefail
 cd "$(dirname "$0")/.."; ROOT=$PWD; EL=$1; FF=$2; CL=$3; UV=$4; JV=$5; OUT=$6/Copper
+[ -f esbuild.mjs ] || { node scripts/prepare-native.cjs linux; npm run build; } # the first build writes the files this one starts from
 node scripts/prepare-native.cjs win32
 P=node_modules/@theia/bundle-plugin/lib/esbuild-plugin.js; cp $P /tmp/esbuild-plugin.orig; trap 'cp /tmp/esbuild-plugin.orig "$ROOT/$P"; node "$ROOT/scripts/prepare-native.cjs" linux' EXIT
 python3 - "$P" <<'PY'

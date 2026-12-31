@@ -37,6 +37,7 @@
           "editor.fontSize": 14,
           "editor.fontFamily": "Consolas, 'Droid Sans Mono', monospace",
           "editor.minimap.enabled": false,
+          "git.blame.statusBarItem.enabled": false,
           "editor.fontLigatures": false,
           "editor.smoothScrolling": true,
           "editor.cursorBlinking": "smooth",

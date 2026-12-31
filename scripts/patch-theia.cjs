@@ -342,4 +342,17 @@ patch(
   '        pty.resize(this._fd, cols, rows',
   '        if (!tty.isatty(this._fd)) return;\n        pty.resize(this._fd, cols, rows',
 );
+// gdb and lldb give the same variables for the "named" and the "indexed" question, so every variable was in the list twice.
+// On the next refresh the second one linked to itself, and drawing the list never ended: the window froze.
+patch(
+  'debug/lib/browser/console/debug-console-items.js',
+  "        await this.fetch(result, 'indexed', this.startOfVariables, this.indexedVariables);",
+  "        if (this.indexedVariables || !result.length) await this.fetch(result, 'indexed', this.startOfVariables, this.indexedVariables);",
+);
+// The same entry can never be in one list twice, whatever an extension sends.
+patch(
+  'core/lib/browser/source-tree/source-tree.js',
+  '                nodes.push(this.toNode(element, index++, parent));',
+  '                const node = this.toNode(element, index++, parent);\n                if (!nodes.includes(node)) nodes.push(node);',
+);
 console.log('Theia fixes are in place');

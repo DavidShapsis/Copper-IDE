@@ -1,4 +1,4 @@
-# Prints where programs crashed on this Mac, from the reports macOS writes. Used by .github/workflows/mac.yml.
+# Prints where programs crashed on this Mac, from the reports macOS writes. Used by .github/workflows/build.yml.
 import glob, json, os, time
 
 time.sleep(15)

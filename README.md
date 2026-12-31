@@ -2,6 +2,8 @@
 
 An IDE for Python, Java, C++, microcontrollers and Raspberry Pi. Built on Eclipse Theia.
 
+![Copper with a Pico W project: the code, the pinout of the board beside it and a program running in the terminal](docs/copper.png)
+
 ## Install
 
 Download the newest version from [Releases](https://github.com/DavidShapsis/Copper-IDE/releases/latest).
@@ -12,7 +14,7 @@ Download the newest version from [Releases](https://github.com/DavidShapsis/Copp
 | Debian, Ubuntu or a Chromebook (Intel or AMD) | `Copper-<version>-linux-x64.deb` | [LINUX.md](LINUX.md) |
 | Mac with Apple silicon | `Copper-<version>-mac-arm64.dmg` | [MACOS.md](MACOS.md) |
 
-Copper is an early version. It has been tested on Linux, on a Mac and through a Windows compatibility layer (Wine), so problems on real computers and boards are possible.
+Copper is an early version. Every version is started and tried automatically on Windows, macOS and Linux before it is published. Boards, a real Raspberry Pi and signing in to GitHub are not part of that, so problems there are possible.
 
 ## Everyday use
 
@@ -96,7 +98,7 @@ node node_modules/electron/install.js
 scripts/get-plugins.sh Copper-<version>-linux-x64.deb
 ```
 
-The last line takes the extensions that are not in this repository out of a released Linux package. Then run `scripts/build-linux.sh`, `scripts/build-win.sh` or `scripts/build-mac.sh`. The first lines of each script say which downloads it needs. `.github/workflows/mac.yml` shows all steps for the Mac version, which GitHub builds and tests on a real Mac.
+The last line takes the extensions that are not in this repository out of a released Linux package. Then run `scripts/build-linux.sh`, `scripts/build-win.sh` or `scripts/build-mac.sh`. The first lines of each script say which downloads it needs. `.github/workflows/build.yml` shows all steps. GitHub runs them for all three systems and tries each version on its own system.
 
 The loading screen is `resources/splash.html`. It stays for about 2 seconds at least (`minDuration` in `package.json`). The look is in `resources/look` (styles, icons, fonts), `plugins/copper/themes` (colors) and `plugins/copper/icons` (file icons). `scripts/make-icons.py` and `scripts/make-files.py` draw the icons. `scripts/make-viewers.cjs` bundles the viewers in `plugins/copper/viewers`.
 

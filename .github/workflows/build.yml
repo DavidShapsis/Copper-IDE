@@ -1,0 +1,113 @@
+# Builds Copper for Windows, Linux and Mac, then tries each one on its own system.
+# Runs for the Release workflow, by hand, or for a push to the branch "test". It never publishes anything.
+name: Build and test
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [test]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, os: ubuntu-latest }
+          - { system: win, os: ubuntu-latest }
+          - { system: mac, os: macos-latest }
+    name: Build ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the parts
+        run: scripts/get-parts.sh ${{ matrix.system }} dl
+      - name: Install packages
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund --prefix plugins/copper
+          npm rebuild @theia/ffmpeg
+          node node_modules/electron/install.js
+          scripts/get-plugins.sh dl/plugins.deb
+          if [ ${{ matrix.system }} = linux ]; then pip install --break-system-packages pillow; fi
+      - name: Logic tests
+        run: npm test
+      - name: Build
+        run: |
+          mkdir out
+          scripts/build-${{ matrix.system }}.sh dl/electron.zip dl/ffmpeg.zip dl/clangd.zip dl/uv dl/java.vsix out
+          if [ ${{ matrix.system }} = win ]; then V=$(node -p 'require("./package.json").version'); (cd out && zip -qr -9 Copper-$V-win-x64.zip Copper && rm -rf Copper); fi
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Copper-${{ matrix.system }}
+          path: out/Copper-*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, os: ubuntu-latest }
+          - { system: win, os: windows-latest }
+          - { system: mac, os: macos-latest }
+    name: Test ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: Copper-${{ matrix.system }}
+          path: out
+      - run: npm install --prefix pw playwright-core@1.56.0 --no-audit --no-fund
+      - name: Install on Linux
+        if: matrix.system == 'linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ./out/*.deb xvfb openbox gdb g++ > /dev/null
+          echo 'Xvfb :7 -screen 0 1440x900x24 & sleep 2; DISPLAY=:7 openbox & sleep 1' > start.sh
+      - name: Unzip on Windows
+        if: matrix.system == 'win'
+        run: 7z x -y -bso0 -oapp out/*.zip
+      - name: Install on Mac
+        if: matrix.system == 'mac'
+        run: hdiutil attach -quiet out/*.dmg; cp -R /Volumes/Copper/Copper.app /Applications/; hdiutil detach -quiet /Volumes/Copper
+      - name: Try it
+        timeout-minutes: 28
+        env:
+          ROUNDS: 4
+       
+        run: |
+          export NODE_PATH="$PWD/pw/node_modules"
+          case ${{ matrix.system }} in
+            linux) . ./start.sh; export DISPLAY=:7; APP=/opt/copper/copper ;;
+            win) export NODE_PATH=$(cygpath -w "$NODE_PATH"); APP=app/Copper/Copper.exe ;;
+            mac) APP=/Applications/Copper.app/Contents/MacOS/Copper ;;
+          esac
+          for i in $(seq 2); do
+            echo "round $i"; if [ $((i % 2)) = 0 ]; then export NO_DEBUGGER=1; else unset NO_DEBUGGER; fi
+            node scripts/smoke.cjs "$APP" pictures; sleep 3
+          done
+      - if: failure()
+        run: tail -40 pictures/copper.log; if [ ${{ matrix.system }} = mac ]; then python3 scripts/crashes.py; fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.system }}
+          path: pictures
+          retention-days: 2
