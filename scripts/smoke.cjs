@@ -191,6 +191,7 @@ const read = name => fs.readFileSync(path.join(project, name), 'utf8');
   await open('hello.cpp');
   await page.keyboard.press('Control+F5');
   ok('compiles and runs C++', await until(() => read('cpp-out.txt') === '42', 90));
+  ok('understands C++', await until(async () => /clangd: idle/.test(await bar()), 60), await bar());
   await page
     .locator('.view-line', { hasText: 'answer' })
     .first()
@@ -216,6 +217,9 @@ const read = name => fs.readFileSync(path.join(project, name), 'utf8');
     (await page.locator('.theia-notification-message').allInnerTexts()).join(' | '),
   );
   await shot('4-debug');
+  if (!(await page.locator('.theia-debug-console-variable').count())) {
+    console.log('window:', (await page.locator('#theia-app-shell').innerText()).slice(0, 3000));
+  }
   // Each step refreshes the variables. A variable that was listed twice used to freeze the window here.
   const variable = page.locator('.theia-debug-console-variable', { hasText: 'answer' });
   const listed = await until(() => variable.count(), 15);

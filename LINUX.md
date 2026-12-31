@@ -1,6 +1,13 @@
-# Copper on Linux and Chromebooks
+# Copper on Linux, Chromebooks and Raspberry Pi
 
-For Debian, Ubuntu and ChromeOS on an Intel or AMD processor. `uname -m` must print `x86_64`.
+For Debian, Ubuntu, ChromeOS and Raspberry Pi OS. `uname -m` shows which file you need:
+
+| `uname -m` prints | Computer | File |
+| --- | --- | --- |
+| `x86_64` | Intel or AMD | `Copper-<version>-linux-x64.deb` |
+| `aarch64` | Raspberry Pi 4 or 5, ARM Chromebook | `Copper-<version>-linux-arm64.deb` |
+
+On a Raspberry Pi you also need the 64-bit Raspberry Pi OS with a desktop. 4 GB of memory or more is best. If `dpkg --print-architecture` prints `armhf`, the system is 32-bit and cannot run Copper.
 
 ## Install
 
@@ -9,12 +16,12 @@ For Debian, Ubuntu and ChromeOS on an Intel or AMD processor. `uname -m` must pr
 
    ```
    sudo apt update
-   sudo apt install ./Copper-*-linux-x64.deb
+   sudo apt install ./Copper-*-linux-*.deb
    ```
 
 3. Open Copper from the app launcher, or run `copper-ide`.
 
-If several versions are in the folder, write the full file name instead of the `*`.
+If several files are in the folder, write the full file name instead of the `*`.
 
 ## Update
 

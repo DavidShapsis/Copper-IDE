@@ -2,7 +2,7 @@
   "private": true,
   "name": "copper-ide",
   "productName": "Copper",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "description": "A Windows IDE for Python, Java, C++, microcontrollers and Raspberry Pi",
   "author": "David Shapsis",
   "license": "EPL-2.0",

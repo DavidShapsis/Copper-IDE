@@ -3,12 +3,20 @@
 // before the breakpoints have arrived, so the launch is held back until the editor says it has finished setting up.
 const cp = require('child_process');
 
+// On Linux, gdb has the program from its command line, and gdb 15 fails to open it again when the path has a space.
+// On Windows it is the other way round: there gdb can split its command line at spaces.
+const withoutProgram = m => {
+  const { program, ...args } = m.arguments;
+  return { ...m, arguments: args };
+};
+
 class GdbAdapter {
   constructor(vscode, gdb, program, log, windows) {
     this.ev = new vscode.EventEmitter();
     this.onDidSendMessage = this.ev.event;
     this.buf = Buffer.alloc(0);
     this.held = undefined;
+    this.windows = windows;
     this.ready = false;
     this.p = cp.spawn(
       gdb,
@@ -79,7 +87,7 @@ class GdbAdapter {
     if (m.type === 'request' && m.command === 'configurationDone') {
       this.ready = true;
       if (this.held) {
-        this.write(this.held);
+        this.write(this.windows ? this.held : withoutProgram(this.held));
         this.held = undefined;
       }
     }

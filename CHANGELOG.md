@@ -1,5 +1,17 @@
 # Changes
 
+## 0.4.9
+
+- **New:** a version for the Raspberry Pi 4 and 5 and for ARM Chromebooks. It needs a 64-bit system.
+- **Fixed:** on some Linux systems, debugging C++ did not start when the folder name had a space in it.
+
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
 ## 0.4.8
 
 - **New:** a version for Macs with Apple silicon.

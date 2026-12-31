@@ -1,5 +1,5 @@
 # The one button for a new version: Actions > Release > Run workflow.
-# Builds and tests all three versions, then publishes them with the notes from CHANGELOG.md. Runs only when started by hand.
+# Builds and tests all versions, then publishes them with the notes from CHANGELOG.md. Runs only when started by hand.
 name: Release
 on:
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(node -p 'require("./package.json").version'); ls -la out
-          for f in linux-x64.deb win-x64.zip mac-arm64.dmg; do test -s "out/Copper-$V-$f"; done
+          for f in linux-x64.deb linux-arm64.deb win-x64.zip mac-arm64.dmg; do test -s "out/Copper-$V-$f"; done
           awk -v v="## $V" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
           (cd out && sha256sum Copper-*) | sed '1i\\n### Checksums (SHA-256)\n```' >> notes.md; echo '```' >> notes.md
           gh release create "v$V" out/Copper-* --target "$GITHUB_SHA" --title "Copper $V" --notes-file notes.md

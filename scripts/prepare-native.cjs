@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const platform = process.argv[2] || process.platform;
+const vendored = platform === 'linux' && process.arch === 'arm64' ? 'linux-arm64' : platform;
 const root = path.join(__dirname, '..');
 const nm = path.join(root, 'node_modules');
 
@@ -11,7 +12,7 @@ const put = (from, to) => {
   fs.copyFileSync(from, to);
 };
 put(
-  path.join(root, 'vendor', platform, 'build/Release/keytar.node'),
+  path.join(root, 'vendor', vendored, 'build/Release/keytar.node'),
   path.join(nm, 'keytar/build/Release/keytar.node'),
 );
 

@@ -15,6 +15,7 @@ jobs:
       matrix:
         include:
           - { system: linux, os: ubuntu-latest }
+          - { system: linux-arm, os: ubuntu-24.04-arm }
           - { system: win, os: ubuntu-latest }
           - { system: mac, os: macos-latest }
     name: Build ${{ matrix.system }}
@@ -34,15 +35,26 @@ jobs:
           npm rebuild @theia/ffmpeg
           node node_modules/electron/install.js
           scripts/get-plugins.sh dl/plugins.deb
-          if [ ${{ matrix.system }} = linux ]; then pip install --break-system-packages pillow; fi
+          if [ ${{ startsWith(matrix.system, 'linux') }} = true ]; then pip install --break-system-packages pillow; fi
       - name: Logic tests
         run: npm test
       - name: Build
         run: |
           mkdir out
-          scripts/build-${{ matrix.system }}.sh dl/electron.zip dl/ffmpeg.zip dl/clangd.zip dl/uv dl/java.vsix out
+          scripts/build-$(echo ${{ matrix.system }} | cut -d- -f1).sh dl/electron.zip dl/ffmpeg.zip dl/clangd.zip dl/uv dl/java.vsix out
           if [ ${{ matrix.system }} = win ]; then V=$(node -p 'require("./package.json").version'); (cd out && zip -qr -9 Copper-$V-win-x64.zip Copper && rm -rf Copper); fi
           ls -la out
+      - name: Every program fits the Raspberry Pi 5
+        if: matrix.system == 'linux-arm'
+        run: |
+          # Its memory pages are 16 KB. A program made for 4 KB pages does not start there.
+          dpkg-deb -x out/*.deb unpacked; bad=0
+          while read -r f; do
+            a=$(readelf -lW "$f" 2>/dev/null | awk '$1=="LOAD"{print $NF}' | sort -u | head -1)
+            [ -z "$a" ] || [ $((a)) -ge 16384 ] || { echo "too small: $a $f"; bad=1; }
+            file -b "$f" | grep -q aarch64 || { echo "not for ARM: $f $(file -b "$f" | cut -c1-60)"; bad=1; }
+          done < <(find unpacked -type f -size +4k -exec sh -c 'head -c4 "$1" | grep -q ELF && echo "$1"' _ {} \;)
+          exit $bad
       - uses: actions/upload-artifact@v4
         with:
           name: Copper-${{ matrix.system }}
@@ -57,6 +69,7 @@ jobs:
       matrix:
         include:
           - { system: linux, os: ubuntu-latest }
+          - { system: linux-arm, os: ubuntu-24.04-arm }
           - { system: win, os: windows-latest }
           - { system: mac, os: macos-latest }
     name: Test ${{ matrix.system }}
@@ -76,7 +89,7 @@ jobs:
           path: out
       - run: npm install --prefix pw playwright-core@1.56.0 --no-audit --no-fund
       - name: Install on Linux
-        if: matrix.system == 'linux'
+        if: startsWith(matrix.system, 'linux')
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ./out/*.deb xvfb openbox gdb g++ > /dev/null
@@ -95,7 +108,7 @@ jobs:
         run: |
           export NODE_PATH="$PWD/pw/node_modules"
           case ${{ matrix.system }} in
-            linux) . ./start.sh; export DISPLAY=:7; APP=/opt/copper/copper ;;
+            linux*) . ./start.sh; export DISPLAY=:7; APP=/opt/copper/copper ;;
             win) export NODE_PATH=$(cygpath -w "$NODE_PATH"); APP=app/Copper/Copper.exe ;;
             mac) APP=/Applications/Copper.app/Contents/MacOS/Copper ;;
           esac
