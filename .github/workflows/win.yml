@@ -1,0 +1,26 @@
+name: Windows start
+on:
+  push:
+    branches: [test-win]
+permissions:
+  contents: read
+jobs:
+  start:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: |
+          curl -fsSL -o c.zip https://github.com/DavidShapsis/Copper-IDE/releases/download/v0.4.7/Copper-0.4.7-win-x64.zip
+          7z x -y -bso0 c.zip; mkdir proj
+      - run: |
+          for flags in "" "--no-sandbox" "--disable-gpu"; do
+            echo "######## flags: [$flags]"
+            (./Copper/Copper.exe --remote-debugging-port=9555 $flags proj > log.txt 2>&1; echo "== exit code $?" >> log.txt) &
+            for i in $(seq 60); do sleep 2; if curl -s -m 2 http://127.0.0.1:9555/json | grep -q frontend; then echo "UP after $((i*2)) s"; break; fi; done
+            tasklist //v //fi "IMAGENAME eq Copper.exe" | cut -c1-200; head -60 log.txt | cut -c1-300
+            taskkill //f //im Copper.exe > /dev/null 2>&1; sleep 3
+          done
+          powershell -c "Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2} -MaxEvents 5 | Format-List TimeCreated,Message" | head -60
