@@ -259,8 +259,11 @@ function activate(ctx) {
   U.command('copper.github.refresh', again);
   U.command('copper.github.signin', async () => {
     token = undefined;
-    await key(true);
+    const done = await key(true);
     again();
+    if (done) {
+      await require('./copilot').offer();
+    }
   });
   U.command('copper.github.web', async n => {
     const r = await where();

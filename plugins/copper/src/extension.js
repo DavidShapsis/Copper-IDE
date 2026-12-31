@@ -66,6 +66,8 @@ exports.activate = ctx => {
     'samples',
     'home',
     'update',
+    'secrets',
+    'boardlibs',
   ]) {
     try {
       require('./' + m).activate(ctx);

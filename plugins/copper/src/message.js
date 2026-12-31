@@ -344,4 +344,4 @@ function claude(exe, diff, recent) {
   });
 }
 
-module.exports = { suggest, read, forClaude, claude };
+module.exports = { suggest, read, forClaude, claude, SECRET };

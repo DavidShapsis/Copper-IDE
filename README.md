@@ -46,6 +46,7 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Environments:** the box icon on the left shows your environments and packages. Project ones go in `.venv`, shared ones in `~/.copper/envs`.
 - **Missing packages:** Copper reads the imports of a folder and offers to install what is missing. Setting: `copper.folder.suggestions`.
 - **Notebooks:** open an `.ipynb` file and run its cells, without installing Jupyter. Interactive widgets are not supported.
+- **Errors in plain words:** when a program stops with an error, Copper says what it means and where. Setting: `copper.errors.explain`.
 - **Pi-only imports** such as `picamera2` are a note, not an error. For others, use the light bulb and choose "only runs on the Pi".
 
 </details>
@@ -63,6 +64,8 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Files:** opening the file list of a board stops its program, as in Thonny.
 - **Firmware:** the Boards panel installs official MicroPython, builds from board makers, and CircuitPython.
 - **Pinouts:** right-click a board or a Pi and choose Pinout.
+- **Libraries:** when an import is missing on the board, Copper offers to install it. **Tools > Install Library on Board** shows all of them.
+- **I2C:** **Tools > Find I2C Devices** lists what is connected, with likely names.
 - **Pin check:** warns about pins that are used twice, do not exist or cannot do the job. Choose the board under **Tools**.
 - **Backup:** right-click a board and choose **Back Up Board and Compare**. Copies go to `~/.copper/board-backups`.
 
@@ -81,6 +84,7 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Git window:** the branch icon on the left. Changes, commit and sync are on the left, all branches on the right.
 - **Commit messages** are suggested on your computer, without an AI model. With Claude Code installed, **Ask Claude** writes one: that sends the changed lines to Anthropic and uses your Claude plan.
 - **GitHub:** pull requests, issues and Actions are in the Source Control panel (Ctrl+Shift+G).
+- **Secrets:** before a commit or push, Copper looks for passwords and keys and asks. After a commit in a terminal, it warns. Setting: `copper.secrets.check`.
 - **.gitignore:** Copper offers to fill in an empty one. **Tools > Fill In .gitignore** adds missing lines.
 
 </details>
@@ -104,7 +108,8 @@ Click one to open it. Everything is built in, so there is no extension store.
 <summary><b>Editor and terminal</b></summary>
 
 - **Terminal:** after a slip such as `pip install opencv`, Copper offers the right command. Setting: `copper.terminal.suggestions`.
-- **Suggestions:** gray text comes from your own project. Tab accepts it. The sparkle at the bottom right turns it off.
+- **Suggestions:** gray text comes from your own project. Tab accepts it. The sparkle at the bottom right turns it off and on.
+- **GitHub Copilot (optional):** sign in under **Tools**, and gray text can complete whole functions. This sends the code around the cursor and from open files to GitHub, but never files such as `.env` or keys.
 - **Look of code:** **Tools > Code Style** switches between VS Code's look and Copper's own.
 - **Sync on save (beta):** sends each saved file to a Pi or a board. Turn it on in **Tools > Beta Features**. It never deletes anything there.
 

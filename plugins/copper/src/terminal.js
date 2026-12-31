@@ -7,7 +7,7 @@ const path = require('path');
 const U = require('./util');
 const Envs = require('./envs');
 const R = require('./run');
-const { suggest, WATCH } = require('./fix');
+const { suggest, lines, WATCH } = require('./fix');
 let names = [];
 let last;
 const seen = new WeakMap();
@@ -96,6 +96,22 @@ const LABEL = {
   install: 'Install',
 };
 
+/** A program that ended with an error: says once what it means. */
+const told = new WeakMap();
+
+async function crash(text, term) {
+  const all = lines(text).join('\n');
+  const at = Math.max(all.lastIndexOf('Traceback (most'), all.lastIndexOf('  File "'));
+  const end = all.slice(at);
+  const count = all.split(end.slice(0, 400).trim()).length;
+  const id = `${count} ${end.slice(0, 400)}`;
+  if (at < 0 || told.get(term) === id) {
+    return;
+  }
+  told.set(term, id);
+  await require('./boardlibs').tell(all, '');
+}
+
 async function check(text, term) {
   if (
     !term ||
@@ -105,7 +121,10 @@ async function check(text, term) {
     return;
   }
   const s = suggest(text, env(term));
-  if (!s || (U.isMac && !env(term).remote && /\bapt\b/.test(s.run?.join(' ')))) {
+  if (!s) {
+    return crash(text, term);
+  }
+  if (U.isMac && !env(term).remote && /\bapt\b/.test(s.run?.join(' '))) {
     return; // macOS has no apt
   }
   let m = seen.get(term);

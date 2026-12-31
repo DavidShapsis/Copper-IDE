@@ -85,12 +85,12 @@ for (const [from, to] of [
   patch(
     W,
     "import debounce from '@theia/core/shared/lodash.debounce';",
-    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { CommonMenus } from '@theia/core/lib/browser/common-menus';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
+    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { CommonMenus } from '@theia/core/lib/browser/common-menus';\nimport { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
   );
   patch(
     W,
     'this.shell = container.get(ApplicationShell);',
-    'this.shell = container.get(ApplicationShell);\n        watchCopperButtons(container.get(CommandRegistry), this.shell, container.get(HoverService));\n        arrangeCopper({ commands: container.get(CommandRegistry), shell: this.shell, menus: container.get(MenuModelRegistry), toolbars: container.get(TabBarToolbarRegistry) });',
+    'this.shell = container.get(ApplicationShell);\n        watchCopperButtons(container.get(CommandRegistry), this.shell, container.get(HoverService));\n        arrangeCopper({ commands: container.get(CommandRegistry), shell: this.shell, menus: container.get(MenuModelRegistry), toolbars: container.get(TabBarToolbarRegistry), widgets: container.get(WidgetManager), app: container.get(FrontendApplicationStateService) });',
   );
   patch(
     W,
@@ -288,6 +288,23 @@ patch(
         };
         const late = setTimeout(show, 5000);
         this._window.once('ready-to-show', show);`,
+);
+// The outline opens from a button above the editor (see layout.js), so it no longer takes a column of its own.
+patch(
+  'outline-view/lib/browser/outline-view-contribution.js',
+  '        await this.openView();\n',
+  '        // Copper opens it from the editor.\n',
+);
+// Every commit and push of the built-in git support passes the secret check first, see plugins/copper/src/secrets.js.
+patch(
+  '../../plugins/git/dist/main.js',
+  'async push(e,t,i=!1,n=!1,r,o=!1){const a=["push"];',
+  'async push(e,t,i=!1,n=!1,r,o=!1){await globalThis.copperBeforePush?.(this.repositoryRoot,t);const a=["push"];',
+);
+patch(
+  '../../plugins/git/dist/main.js',
+  'async commit(e,t=Object.create(null)){const i=["commit","--quiet"],n={};',
+  'async commit(e,t=Object.create(null)){await globalThis.copperBeforeCommit?.(this.repositoryRoot,t);const i=["commit","--quiet"],n={};',
 );
 // The bottom bar leaves out what is rarely needed there. The settings menu has the file settings, and the Git window the rest.
 patch(

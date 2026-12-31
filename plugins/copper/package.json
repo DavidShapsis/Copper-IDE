@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -441,6 +441,26 @@
         "command": "copper.update.check",
         "title": "Check for Updates...",
         "category": "Copper"
+      },
+      {
+        "command": "copper.copilot.signin",
+        "title": "Sign In to GitHub Copilot",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.copilot.signout",
+        "title": "Sign Out of GitHub Copilot",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.board.library",
+        "title": "Install Library on Board",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.i2c",
+        "title": "Find I2C Devices",
+        "category": "Board"
       }
     ],
     "menus": {
@@ -587,6 +607,16 @@
           "command": "copper.git.open",
           "when": "view == copper.github",
           "group": "navigation@0"
+        },
+        {
+          "command": "copper.board.library",
+          "when": "view == copper.boards",
+          "group": "1_more"
+        },
+        {
+          "command": "copper.board.i2c",
+          "when": "view == copper.boards",
+          "group": "1_more"
         }
       ],
       "view/item/context": [
@@ -764,6 +794,16 @@
           "command": "copper.board.backup",
           "when": "viewItem =~ /^port/",
           "group": "2_files"
+        },
+        {
+          "command": "copper.board.library",
+          "when": "view == copper.boards && viewItem =~ /^port/",
+          "group": "1_a@5"
+        },
+        {
+          "command": "copper.board.i2c",
+          "when": "view == copper.boards && viewItem =~ /^port/",
+          "group": "1_a@6"
         }
       ],
       "editor/title/run": [
@@ -922,6 +962,18 @@
         {
           "command": "copper.update.check",
           "group": "6_update"
+        },
+        {
+          "command": "copper.copilot.signin",
+          "group": "4_more@4"
+        },
+        {
+          "command": "copper.board.library",
+          "group": "3_boards@6"
+        },
+        {
+          "command": "copper.board.i2c",
+          "group": "3_boards@7"
         }
       ]
     },
@@ -1106,6 +1158,16 @@
           "type": "boolean",
           "default": false,
           "description": "Ask Claude for a commit message each time the Git window opens or the changes differ. Sends the changed lines to Anthropic through Claude Code and uses your Claude plan."
+        },
+        "copper.secrets.check": {
+          "type": "boolean",
+          "default": true,
+          "description": "Look for passwords and keys before a commit or push, and ask before going on."
+        },
+        "copper.errors.explain": {
+          "type": "boolean",
+          "default": true,
+          "description": "Say in plain words what an error means when a Python program stops with one."
         }
       }
     },

@@ -517,3 +517,31 @@
 .theia-app-sides .lm-TabBar-tab[id='shell-tab-test-view-container'] {
   display: none !important;
 } /* still in the saved layout of older versions */
+
+/* The outline below its button */
+.copper-outline {
+  position: fixed;
+  z-index: 1000;
+  width: 300px;
+  background: var(--theia-editorWidget-background, var(--theia-editor-background));
+  color: var(--theia-foreground);
+  border: 1px solid var(--theia-widget-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+[id='copper.outline'].codicon::before {
+  color: var(--theia-icon-foreground, inherit) !important;
+}
+.copper-outline *,
+.copper-outline *::before {
+  outline: none !important;
+}
+.copper-outline > .lm-Widget:focus::before,
+.copper-outline > .lm-Widget:focus-within::before {
+  border: none !important;
+}
+.copper-outline > .lm-Widget {
+  position: absolute;
+  inset: 6px 0;
+}

@@ -2,7 +2,7 @@
 // minimized panel, and the file settings in the settings menu. patch-theia.cjs adds this file after popup.js.
 let copperArranged;
 
-function arrangeCopper({ commands, shell, menus, toolbars }) {
+function arrangeCopper({ commands, shell, menus, toolbars, widgets, app }) {
   if (copperArranged) {
     return;
   }
@@ -45,6 +45,8 @@ function arrangeCopper({ commands, shell, menus, toolbars }) {
       order,
     });
   }
+
+  addOutlineButton({ commands, shell, toolbars, widgets, app });
 
   // The panel with the terminals shrinks to a strip. Everything in it keeps running.
   const panel = shell.bottomPanel;
@@ -114,4 +116,125 @@ function arrangeCopper({ commands, shell, menus, toolbars }) {
     watch(widget);
   }
   draw();
+}
+
+/** The outline of a file, as a small list below its button in the row with the run button. */
+function addOutlineButton({ commands, shell, toolbars, widgets, app }) {
+  const id = 'copper.outline';
+  const docked = () => [...shell.widgets].some(w => w.id === 'outline-view' && w.isAttached);
+  let pressed;
+  let close;
+  window.addEventListener(
+    'pointerdown',
+    e => {
+      pressed = e.target instanceof Element && e.target.closest(`[id="${id}"]`);
+    },
+    true,
+  );
+
+  const open = async () => {
+    if (docked()) {
+      await shell.activateWidget('outline-view'); // it was put in a side bar with View > Outline
+      return;
+    }
+    const widget = await widgets.getOrCreateWidget('outline-view');
+    const button =
+      pressed && pressed.isConnected
+        ? pressed
+        : [...document.querySelectorAll(`[id="${id}"]`)].find(b => b.offsetParent);
+    const editor = shell.currentWidget;
+    const box = document.createElement('div');
+    box.className = 'copper-outline';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Outline');
+    document.body.append(box);
+    const place = () => {
+      const r = button ? button.getBoundingClientRect() : { right: innerWidth - 60, bottom: 70 };
+      box.style.top = `${r.bottom + 6}px`;
+      box.style.left = `${Math.max(8, Math.min(r.right, innerWidth - 8) - box.offsetWidth)}px`;
+      const rows = Math.max(3, Math.min(16, widget.rows ? widget.rows.size : 3));
+      box.style.height = `${Math.min(rows * 22 + 14, innerHeight - r.bottom - 40)}px`;
+    };
+    place();
+    widget.hide();
+    LuminoWidget.attach(widget, box);
+    widget.show();
+    widget.activate();
+    const grows = widget.model.onChanged(() => setTimeout(place, 60));
+    setTimeout(place, 60);
+
+    const outside = e => {
+      if (!box.contains(e.target) && !(button && button.contains(e.target))) {
+        close();
+      }
+    };
+    const back = () => {
+      close();
+      if (editor && !editor.isDisposed) {
+        shell.activateWidget(editor.id);
+      }
+    };
+    const key = e => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        back();
+      } else if (e.key === 'Enter') {
+        setTimeout(back, 100);
+      }
+    };
+    // A click on a name goes there. The arrow in front of it only opens or closes that part.
+    const picked = e => {
+      if (e.target.closest('.theia-TreeNode') && !e.target.closest('.theia-ExpansionToggle')) {
+        setTimeout(back, 100);
+      }
+    };
+    close = () => {
+      close = undefined;
+      grows.dispose();
+      window.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('resize', place);
+      if (widget.isAttached) {
+        widget.hide();
+        LuminoWidget.detach(widget);
+        widget.show();
+      }
+      box.remove();
+    };
+    window.addEventListener('pointerdown', outside, true);
+    window.addEventListener('resize', place);
+    box.addEventListener('keydown', key, true);
+    box.addEventListener('click', picked, true); // the list keeps clicks to itself
+  };
+
+  const inEditor = widget => !!widget && !!widget.editor;
+  commands.registerCommand(
+    { id, label: 'Outline' },
+    {
+      execute: () => (close ? close() : open()),
+      isVisible: inEditor,
+      isEnabled: inEditor,
+    },
+  );
+  toolbars.registerItem({
+    id,
+    command: id,
+    icon: 'codicon codicon-symbol-class',
+    tooltip: 'Outline: the functions and classes in this file',
+    priority: 0,
+  });
+
+  // Windows from before 0.5.2 still have the outline in the right column. Take it out once.
+  app.reachedState('initialized_layout').then(() => {
+    try {
+      if (localStorage.getItem('copper.outline') === 'button') {
+        return;
+      }
+      localStorage.setItem('copper.outline', 'button');
+    } catch {
+      /* does it at every start */
+    }
+    if (shell.getWidgets('right').some(w => w.id === 'outline-view')) {
+      shell.closeWidget('outline-view');
+    }
+  });
 }

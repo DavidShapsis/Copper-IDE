@@ -1,0 +1,189 @@
+[
+  {
+    "module": "sh1106",
+    "about": "SH1106 OLED display (1.3 inch)",
+    "license": "MIT",
+    "repo": "robert-hh/SH1106",
+    "commit": "fe674238f9e186c4a3801773b2dbd0100a662400",
+    "files": [["sh1106.py", "sh1106.py"]]
+  },
+  {
+    "module": "bme280",
+    "about": "BME280 temperature, humidity and pressure sensor",
+    "license": "MIT",
+    "repo": "robert-hh/BME280",
+    "commit": "a9a708015b149c23cf332f591b8371d217e416c1",
+    "files": [["bme280.py", "bme280_float.py"]]
+  },
+  {
+    "module": "ads1x15",
+    "about": "ADS1115 and ADS1015 analog inputs",
+    "license": "MIT",
+    "repo": "robert-hh/ads1x15",
+    "commit": "8981f67137cdb01044c080863c653a7d7e7c87f6",
+    "files": [["ads1x15.py", "ads1x15.py"]]
+  },
+  {
+    "module": "hx711",
+    "about": "HX711 load cell and scale amplifier",
+    "license": "MIT",
+    "repo": "robert-hh/hx711",
+    "commit": "a5502c9400b72cc79c4343eb082a153f1ae2f3a5",
+    "files": [["hx711.py", "hx711_gpio.py"]]
+  },
+  {
+    "module": "hcsr04",
+    "about": "HC-SR04 ultrasonic distance sensor",
+    "license": "Apache-2.0",
+    "repo": "rsc1975/micropython-hcsr04",
+    "commit": "17eafe3730ce27a880ba45f4c4891efeb112bf82",
+    "files": [["hcsr04.py", "hcsr04.py"]]
+  },
+  {
+    "module": "tm1637",
+    "about": "TM1637 four digit display",
+    "license": "MIT",
+    "repo": "mcauser/micropython-tm1637",
+    "commit": "cc9ecc642787b0c8afcb318a52865b855b4f0e5f",
+    "files": [["tm1637.py", "tm1637.py"]]
+  },
+  {
+    "module": "max7219",
+    "about": "MAX7219 LED matrix",
+    "license": "MIT",
+    "repo": "mcauser/micropython-max7219",
+    "commit": "22195dcc56dc4e305848573946cdae68b9dd34dc",
+    "files": [["max7219.py", "max7219.py"]]
+  },
+  {
+    "module": "bno055",
+    "also": ["bno055_base"],
+    "about": "BNO055 orientation sensor",
+    "license": "MIT",
+    "repo": "micropython-IMU/micropython-bno055",
+    "commit": "b88fd8ff61a88695cc9d42b6d1e53b153d1f9352",
+    "files": [
+      ["bno055.py", "bno055.py"],
+      ["bno055_base.py", "bno055_base.py"]
+    ]
+  },
+  {
+    "module": "imu",
+    "also": ["vector3d"],
+    "about": "MPU6050 motion sensor (from imu import MPU6050)",
+    "license": "MIT",
+    "repo": "micropython-IMU/micropython-mpu9x50",
+    "commit": "ae68046e310224ebc3e196a1e3692de018991dbb",
+    "files": [
+      ["imu.py", "imu.py"],
+      ["vector3d.py", "vector3d.py"]
+    ]
+  },
+  {
+    "module": "pico_i2c_lcd",
+    "also": ["lcd_api"],
+    "about": "LCD 1602 and 2004 with an I2C adapter, for the Pico",
+    "license": "MIT",
+    "repo": "T-622/RPI-PICO-I2C-LCD",
+    "commit": "fe0ff65c0984fbd93b7e887c5c03f8b4caadf76d",
+    "files": [
+      ["pico_i2c_lcd.py", "pico_i2c_lcd.py"],
+      ["lcd_api.py", "lcd_api.py"]
+    ]
+  },
+  {
+    "module": "machine_i2c_lcd",
+    "about": "LCD 1602 and 2004 with an I2C adapter",
+    "license": "MIT",
+    "repo": "dhylands/python_lcd",
+    "commit": "7affb0bceae672624ce1360a18c90623ca6857c1",
+    "files": [
+      ["machine_i2c_lcd.py", "lcd/machine_i2c_lcd.py"],
+      ["lcd_api.py", "lcd/lcd_api.py"]
+    ]
+  },
+  {
+    "module": "microdot",
+    "about": "Microdot, a small web server like Flask",
+    "license": "MIT",
+    "repo": "miguelgrinberg/microdot",
+    "commit": "8315066f98a001e3f08540b64f939894eb55edf1",
+    "files": [
+      ["microdot/__init__.py", "src/microdot/__init__.py"],
+      ["microdot/microdot.py", "src/microdot/microdot.py"]
+    ]
+  },
+  {
+    "module": "picozero",
+    "about": "picozero, easy LEDs, buttons, motors and sensors for the Pico",
+    "license": "MIT",
+    "repo": "RaspberryPiFoundation/picozero",
+    "commit": "0f5f07701c0057db2c11be710193cdf14ec68c29",
+    "files": [
+      ["picozero/__init__.py", "picozero/__init__.py"],
+      ["picozero/picozero.py", "picozero/picozero.py"]
+    ]
+  },
+  {
+    "module": "st7789py",
+    "about": "ST7789 color display",
+    "license": "MIT",
+    "repo": "russhughes/st7789py_mpy",
+    "commit": "7265925bd0c092e8105200d18b2dba9dfbc12c27",
+    "files": [["st7789py.py", "lib/st7789py.py"]]
+  },
+  {
+    "module": "ili9341",
+    "about": "ILI9341 color display",
+    "license": "MIT",
+    "repo": "rdagger/micropython-ili9341",
+    "commit": "67c51314a7a3e3b379c13c40e03ca5c37d6489b9",
+    "files": [["ili9341.py", "ili9341.py"]]
+  },
+  {
+    "module": "mfrc522",
+    "about": "MFRC522 RFID reader",
+    "license": "MIT",
+    "repo": "danjperron/micropython-mfrc522",
+    "commit": "3d52d16f045558c1631e0b482c448e8ce0316c0a",
+    "files": [["mfrc522.py", "mfrc522.py"]]
+  },
+  {
+    "module": "mqtt_as",
+    "about": "MQTT that survives a lost connection",
+    "license": "MIT",
+    "repo": "peterhinch/micropython-mqtt",
+    "commit": "965d09a2500df101f9341c126cfe47158948cb49",
+    "files": [
+      ["mqtt_as/__init__.py", "mqtt_as/__init__.py"],
+      ["mqtt_as/mqtt_v5_properties.py", "mqtt_as/mqtt_v5_properties.py"],
+      ["mqtt_as/range.py", "mqtt_as/range.py"],
+      ["mqtt_as/range_ex.py", "mqtt_as/range_ex.py"],
+      ["mqtt_as/clean.py", "mqtt_as/clean.py"]
+    ]
+  },
+  {
+    "module": "ds3231_gen",
+    "about": "DS3231 clock",
+    "license": "MIT",
+    "repo": "peterhinch/micropython-samples",
+    "commit": "6c4b362c0c0eb2ab8424dbe63587283154293ad0",
+    "files": [["ds3231_gen.py", "DS3231/ds3231_gen.py"]]
+  },
+  {
+    "module": "pcf8574",
+    "about": "PCF8574 with 8 more pins",
+    "license": "MIT",
+    "repo": "mcauser/micropython-pcf8574",
+    "commit": "b6123a8894a72a56dfba439982e2f62c836f4598",
+    "files": [["pcf8574.py", "src/pcf8574.py"]]
+  },
+  {
+    "module": "mcp23017",
+    "about": "MCP23017 with 16 more pins",
+    "license": "MIT",
+    "repo": "mcauser/micropython-mcp23017",
+    "commit": "1c38dc2067629cf7e8905979868ee1d8131622c2",
+    "files": [["mcp23017.py", "mcp23017.py"]]
+  }
+]

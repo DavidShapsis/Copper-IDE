@@ -413,7 +413,7 @@ const ERRORS = [
   { re: /^Python was not found; run without arguments/, nopython: 1 },
 ];
 /** One broad pattern for the terminal watcher, so that nothing is sent over until something looks like an error. */
-const WATCH = String.raw`(?<![\s\S])(?=[\s\S]*?(?:not\s+recognized as|not found|is not a git command|unknown command|Unknown command|Unknown operation|Invalid operation|unrecognized subcommand|No matching distribution|Successfully installed|externally-managed-environment|No module named|can't open file|Cannot find path|statement separator|no upstream branch|are you root|running scripts is disabled|Python was not found))[\s\S]*`; // looks from the very start only once: without that, output with no error took 400 ms to check
+const WATCH = String.raw`(?<![\s\S])(?=[\s\S]*?(?:not\s+recognized as|not found|is not a git command|unknown command|Unknown command|Unknown operation|Invalid operation|unrecognized subcommand|No matching distribution|Successfully installed|externally-managed-environment|No module named|can't open file|Cannot find path|statement separator|no upstream branch|are you root|running scripts is disabled|Python was not found|Traceback \(most recent call last\)|(?:Syntax|Indentation|Tab)Error:))[\s\S]*`; // looks from the very start only once: without that, output with no error took 400 ms to check
 
 /** The latest problem on screen: { id, count, say, run } or { id, count, say, action }. `run` is a list of commands to type. */
 function suggest(text, env) {

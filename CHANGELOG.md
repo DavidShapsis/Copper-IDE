@@ -1,5 +1,26 @@
 # Changes
 
+## 0.5.2
+
+**Boards**
+- **New:** install libraries on a MicroPython board, from MicroPython's own list, 20 popular extra ones such as BNO055, MPU6050 and LCD displays, or a link. The board needs no Wi-Fi.
+- **New:** when a program needs a library that the board does not have, Copper offers to install it, or to copy your own file.
+- **New:** Find I2C Devices shows which devices answer, on which pins, and what they may be.
+- **New:** when a Python program stops with an error, on a board or on this computer, Copper says in plain words what it means.
+
+**Code and Git**
+- **New:** GitHub Copilot, for those who sign in to it. Its gray suggestions can complete whole functions. It is free for verified students. Without a sign-in, suggestions work as before, on your computer only.
+- The sparkle at the bottom right turns all code suggestions off and on.
+- **New:** before a commit or push, Copper looks for passwords and keys, and goes on only if you allow it. A commit from a terminal is not stopped, but Copper warns about it.
+- The outline is now a button next to the run button. Its empty column on the right is gone.
+
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
 ## 0.5.1
 
 - **New:** a window for updates. It shows the new version, what changed and the size, and one button downloads it, installs it and restarts Copper.

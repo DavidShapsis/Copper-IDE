@@ -386,6 +386,12 @@ async function runOnBoard(uri) {
     c.board.emit('tap', d);
   });
   U.log('Finished on board', r.err ? 'with an error' : 'cleanly');
+  if (r.err) {
+    // not awaited: the message may stay open while the next run starts
+    require('./boardlibs')
+      .tell(r.err, file, port)
+      .catch(e => vscode.window.showErrorMessage(e.message));
+  }
 }
 
 async function copyTo(port, dest, local) {
@@ -677,6 +683,7 @@ module.exports = {
   connect,
   disconnect,
   borrow,
+  copyTo,
   pickPort,
   scan,
   drives,

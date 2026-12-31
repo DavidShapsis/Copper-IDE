@@ -1,9 +1,10 @@
 'use strict';
-// Gray inline suggestions, learned from the open project, with an optional local Ollama model.
+// Gray inline suggestions: from GitHub Copilot when signed in, learned from the open project, or from a local Ollama model.
 const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs/promises');
 const U = require('./util');
+const C = require('./copilot');
 const { Predictor, clean } = require('./predict');
 const LANGS = {
   '.py': 'python',
@@ -86,12 +87,16 @@ async function ai(doc, pos, token) {
 
 const on = () => U.cfg().get('autocomplete.enabled', true);
 const show = () => {
-  bar.text = on() ? (model ? '$(sparkle) AI' : '$(sparkle)') : '$(circle-slash) Suggestions';
+  const name = C.isOn() ? 'Copilot' : model ? 'AI' : '';
+  const from = C.isOn()
+    ? C.trouble() || 'Suggestions from GitHub Copilot and your project'
+    : model
+      ? `Suggestions from ${model}, on this computer`
+      : 'Suggestions learned from your project';
+  bar.text = on() ? `$(sparkle)${name && ` ${name}`}` : '$(circle-slash) Suggestions';
   bar.tooltip = on()
-    ? (model
-        ? `Inline suggestions from ${model}, on this computer`
-        : 'Inline suggestions learned from your project') + '. Click to turn off.'
-    : 'Inline suggestions are off. Click to turn on.';
+    ? `${from}. Click to turn off.`
+    : 'Code suggestions are off. Click to turn on.';
   bar.show();
 };
 
@@ -113,6 +118,13 @@ const provider = {
     if (token.isCancellationRequested) {
       return;
     }
+    const better = await C.complete(doc, pos, auto, token);
+    if (token.isCancellationRequested) {
+      return;
+    }
+    if (better.length) {
+      return better;
+    }
     const prev = pos.line ? doc.lineAt(pos.line - 1).text : '';
     const s = after.trim() ? '' : P.suggest(langOf(doc), doc.uri.toString(), before, prev);
     if (s) {
@@ -129,6 +141,7 @@ const provider = {
       return item(g);
     }
   },
+  handleDidShowCompletionItem: item => C.shown(item),
 };
 
 async function learn() {
@@ -158,6 +171,7 @@ async function learn() {
 function activate(ctx) {
   bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 80);
   bar.command = 'copper.autocomplete.toggle';
+  C.activate(ctx, show);
   const timers = new Map();
   const add = d => {
     if (d.uri.scheme !== 'output' && d.getText().length < 200000) {
@@ -172,6 +186,9 @@ function activate(ctx) {
       if (e.affectsConfiguration('copper.autocomplete')) {
         lastCheck = 0;
         show();
+        if (!on()) {
+          C.stop();
+        }
       }
     }),
     vscode.workspace.onDidChangeTextDocument(e => {
