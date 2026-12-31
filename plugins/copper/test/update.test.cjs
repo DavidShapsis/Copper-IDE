@@ -9,7 +9,7 @@ const o = M._load;
 M._load = (r, ...a) => (r === 'vscode' ? new Proxy({}, { get: () => ({}) }) : o(r, ...a));
 const U = require('../src/util');
 U.sleep = async () => {};
-const { newer, pick, download } = require('../src/update');
+const { newer, pick, notes, download } = require('../src/update');
 
 assert(newer('v0.5.1', '0.5.0') && newer('0.10.0', '0.9.9') && newer('1.0.0', '0.99.99'));
 assert(!newer('0.5.0', '0.5.0') && !newer('0.4.9', '0.5.0') && !newer('0.9.9', '0.10.0'));
@@ -31,6 +31,13 @@ assert.equal(pick(release, 'darwin', 'x64'), undefined, 'no version for Intel Ma
 assert.equal(pick({ tag_name: 'v9.1.0', assets: [] }, 'linux', 'x64'), undefined);
 assert(!pick({ ...release, assets: assets.map(a => ({ ...a, digest: null })) }, 'linux', 'x64'));
 assert(!pick({ ...release, tag_name: '../../x' }, 'linux', 'x64'));
+
+assert.deepEqual(
+  notes(
+    '\r\n- **New:** a\r\n\r\n| System | File |\n| --- | --- |\n- b\n### Checksums (SHA-256)\n```\nabc\n```',
+  ),
+  ['- **New:** a', '- b'],
+);
 
 (async () => {
   const data = crypto.randomBytes(3e6);

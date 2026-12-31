@@ -17,7 +17,7 @@ Download the newest version from [Releases](https://github.com/DavidShapsis/Copp
 
 Copper runs on a Raspberry Pi 4 or 5 with 64-bit Raspberry Pi OS and a desktop, best with 4 GB of memory or more. You can connect to smaller Pis from any computer. Windows on ARM (Snapdragon) and Intel Macs are not supported.
 
-From 0.5.0 on, Copper updates itself: it looks for a new version once a day and asks when to restart. **Check for Updates** in the settings menu looks right away.
+From 0.5.0 on, Copper updates itself: it looks for a new version once a day and tells you. **Check for Updates** in the settings menu shows what is new and installs it with one button.
 
 Every version is started and tried automatically on each system before it is published. Real boards, a real Raspberry Pi and signing in to GitHub are not part of that, so problems there are possible.
 

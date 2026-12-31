@@ -57,7 +57,10 @@ function serve() {
     if (q.url === '/latest') {
       const asset = { name: path.basename(file), size, digest: `sha256:${hash}` };
       const assets = [{ ...asset, browser_download_url: `${url}/file` }];
-      s.end(JSON.stringify({ tag_name: `v${version}`, assets }));
+      const body = '- **New:** a window for updates\n\n| a | b |\n### Checksums\nabc';
+      const release = { tag_name: `v${version}`, published_at: new Date(), body, assets };
+      const older = { ...release, tag_name: 'v0.0.2', assets: [] };
+      s.end(JSON.stringify([older, release, { ...release, tag_name: 'v99.0.0', draft: true }]));
       return;
     }
     const start = Number((/bytes=(\d+)-/.exec(q.headers.range || '') || [])[1] || 0);
@@ -141,16 +144,33 @@ async function connect() {
     await shot('update-1-menu');
     await item.first().click();
   }
-  const button = () =>
-    page.locator('.theia-notification-actions button, .theia-notification-list button', {
-      hasText: 'Restart and Update',
-    });
-  ok('offers to restart', await until(() => button().count(), 15));
-  await shot('update-2-offer');
+  // The window is a page of its own inside the app.
+  const find = async selector => {
+    for (const frame of page.frames()) {
+      const x = frame.locator(selector);
+      if (await x.count().catch(() => 0)) return x.first();
+    }
+  };
+  const button = () => find('#go');
+  ok(
+    'the window offers it',
+    await until(async () => /Install and Restart/.test(await (await button()).innerText()), 20),
+  );
+  const words = await (await find('#update')).innerText();
+  ok(
+    'shows the version and the notes',
+    words.includes(`Copper ${version} is ready`) &&
+      words.includes('a window for updates') &&
+      words.includes('Version 0.0.2') &&
+      !/99\.0\.0|Checksums/.test(words),
+    words,
+  );
+  await wait(800);
+  await shot('update-2-window');
 
   const restart = async () => {
     const gone = new Promise(r => browser.once('disconnected', r));
-    await button().first().click();
+    await (await button()).click();
     const closed = await Promise.race([gone.then(() => true), wait(240000)]);
     ok('closes', closed);
     if (!closed) {
@@ -173,7 +193,13 @@ async function connect() {
     ok('says so', await until(() => said.count(), 30));
     await shot('update-3-kept');
     holder.kill();
-    await until(() => button().count(), 60);
+    await page.locator('#theia-statusBar', { hasText: 'is ready' }).waitFor({ timeout: 60000 });
+    await page
+      .locator('#theia-statusBar')
+      .getByText(/is ready/)
+      .first()
+      .click();
+    await until(button, 30);
   }
 
   await restart();

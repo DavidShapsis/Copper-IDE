@@ -1,5 +1,18 @@
 # Changes
 
+## 0.5.1
+
+- **New:** a window for updates. It shows the new version, what changed and the size, and one button downloads it, installs it and restarts Copper.
+- The window also has the setting for new versions: download by itself, only tell me, or never look.
+- Where Linux does not ask for a password, such as on a Chromebook, the update installs without a terminal.
+
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
 ## 0.5.0
 
 - **New:** Copper updates itself. Once a day it looks for a new version on GitHub, downloads it in the background and asks when to restart.

@@ -1,6 +1,6 @@
 'use strict';
 // Looks for a new version of Copper on GitHub once a day, downloads it and installs it when the user says so.
-// resources/update holds the part that runs while Copper is closed.
+// The Updates window shows it all. resources/update holds the part that runs while Copper is closed.
 const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
@@ -11,14 +11,11 @@ const { finished, pipeline } = require('stream/promises');
 const U = require('./util');
 
 /** The tests answer in place of GitHub. */
-const LATEST =
+const RELEASES =
   process.env.COPPER_UPDATE_TEST ||
-  'https://api.github.com/repos/DavidShapsis/Copper-IDE/releases/latest';
+  'https://api.github.com/repos/DavidShapsis/Copper-IDE/releases?per_page=20';
 const PAGE = 'https://github.com/DavidShapsis/Copper-IDE/releases/latest';
 const DAY = 24 * 3600 * 1000;
-const RESTART = 'Restart and Update';
-const NEWS = "What's New";
-const OPEN_PAGE = 'Open Download Page';
 
 /** Whether version a is newer than version b. */
 function newer(a, b) {
@@ -45,6 +42,16 @@ function pick(release, platform = process.platform, arch = process.arch) {
   return sha256 && { version, name, sha256, size: asset.size, url: asset.browser_download_url };
 }
 
+/** The notes of a release as short lines of text. The downloads and checksums below them only matter on GitHub. */
+function notes(body) {
+  return String(body || '')
+    .replace(/\r/g, '')
+    .split(/^### Checksums/m)[0]
+    .split('\n')
+    .filter(l => l.trim() && !l.startsWith('|'))
+    .map(l => l.trim());
+}
+
 const dir = () => U.dataDir('updates');
 const own = () => U.ctx.extension.packageJSON.version;
 const mode = () => U.cfg().get('updates', 'automatic');
@@ -65,19 +72,28 @@ function state(change) {
   return s;
 }
 
+function runs(pid) {
+  try {
+    return process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+}
+
 /** Runs fn unless another window is already busy with the update. A window that was closed stops counting after a minute. */
 async function alone(fn) {
   const lock = path.join(dir(), 'busy');
   const old = fs.statSync(lock, { throwIfNoEntry: false });
-  if (old && Date.now() - old.mtimeMs > 60000) {
+  if (old && (Date.now() - old.mtimeMs > 60000 || !runs(Number(fs.readFileSync(lock, 'utf8'))))) {
     fs.rmSync(lock, { force: true });
   }
+  const mine = String(process.pid);
   try {
-    fs.writeFileSync(lock, '', { flag: 'wx' });
+    fs.writeFileSync(lock, mine, { flag: 'wx' });
   } catch {
     return false;
   }
-  const alive = setInterval(() => fs.writeFileSync(lock, ''), 15000);
+  const alive = setInterval(() => fs.writeFileSync(lock, mine), 15000);
   try {
     await fn();
   } finally {
@@ -188,119 +204,31 @@ export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
 apt-get install -y --reinstall -o DPkg::Lock::Timeout=120 "$t/copper.deb"`;
 
 let bar;
+let panel;
+/** What the Updates window shows. step: checking, newest, available, manual, downloading, ready, installing or error. */
+let now = { step: 'checking' };
 
-/** Shows the version in the bottom left corner, and what the updater is doing. */
-function show(text, tooltip, command) {
-  bar.text = `Copper ${own()}${text ? ` $(sync) ${text}` : ''}`;
-  bar.tooltip = tooltip || 'Check for updates';
-  bar.command = command || 'copper.update.check';
+function show(change) {
+  now = { ...now, ...change };
+  const { step, version, percent } = now;
+  const news = {
+    available: ` $(sync) ${version} is available`,
+    downloading: ` $(sync) ${version}: ${percent}%`,
+    ready: ` $(sync) ${version} is ready`,
+    installing: ` $(sync) Installing ${version}`,
+  }[step];
+  bar.text = `Copper ${own()}${news || ''}`;
+  if (panel) {
+    panel.webview.postMessage({ ...now, own: own(), mode: mode(), asks: !U.isWin && !U.isMac });
+  }
 }
-
-const showReady = version =>
-  show(`${version} is ready`, `Update to Copper ${version}`, 'copper.update.install');
 
 const openPage = () => vscode.env.openExternal(vscode.Uri.parse(PAGE));
 
-async function install() {
-  const { ready } = state();
-  if (!ready) {
-    return;
-  }
-  const file = path.join(dir(), ready.name);
-  const app = installed();
-  if (!app) {
-    return openPage();
-  }
-  show(`Installing ${ready.version}`);
-  try {
-    if ((await sha256(file)) !== ready.sha256) {
-      fs.rmSync(file);
-      state({ ready: undefined });
-      throw new Error('The downloaded update was damaged. Check for updates again.');
-    }
-    const request = {};
-    if (U.isWin || U.isMac) {
-      request.app = app;
-      request.swap = await U.progress(`Preparing Copper ${ready.version}...`, () =>
-        unpack(file, app),
-      );
-    } else {
-      const args = ['sh', '-c', LINUX, 'copper-update', file, ready.sha256];
-      if (await U.runTask('Update Copper', 'sudo', args, { focus: true, cwd: dir() })) {
-        throw new Error('Copper was not updated. The terminal shows the reason.');
-      }
-    }
-    const temp = path.join(dir(), 'restart.tmp');
-    fs.writeFileSync(temp, JSON.stringify(request));
-    fs.renameSync(temp, path.join(dir(), 'restart.json'));
-  } finally {
-    showReady(ready.version);
-  }
-}
-
-async function offer(version) {
-  showReady(version);
-  const how =
-    U.isWin || U.isMac
-      ? 'Copper closes and opens again.'
-      : 'Copper may ask for your password, then closes and opens again.';
-  const answer = await vscode.window.showInformationMessage(
-    `Copper ${version} is ready. ${how} Programs in its terminals stop.`,
-    RESTART,
-    NEWS,
-    'Later',
-  );
-  if (answer === NEWS) {
-    await openPage();
-  } else if (answer === RESTART) {
-    await vscode.commands.executeCommand('copper.update.install');
-  }
-}
-
-async function get(want, asked) {
-  const target = path.join(dir(), want.name);
-  for (const f of fs.readdirSync(dir())) {
-    if (/^Copper-/.test(f) && !f.startsWith(want.name)) {
-      fs.rmSync(path.join(dir(), f), { force: true }); // an older download
-    }
-  }
-  const load = async report => {
-    let last = -1;
-    await download(want, target, done => {
-      const percent = Math.floor((done / want.size) * 100);
-      if (percent !== last) {
-        report(percent, percent - Math.max(last, 0));
-        last = percent;
-      }
-    });
-  };
-  const inBar = percent => show(`${want.version}: ${percent}%`, 'Downloading the new version');
-  try {
-    if (asked) {
-      await vscode.window.withProgress(
-        {
-          location: vscode.ProgressLocation.Notification,
-          title: `Downloading Copper ${want.version} (${U.size(want.size)})`,
-        },
-        p =>
-          load((percent, increment) => {
-            inBar(percent);
-            p.report({ increment, message: `${percent}%` });
-          }),
-      );
-    } else {
-      await load(inBar);
-    }
-  } catch (e) {
-    show();
-    throw e;
-  }
-  state({ ready: want });
-}
-
-/** Asks GitHub for the newest version. "asked" is true when the user pressed the button, who then always gets an answer. */
-async function check(asked) {
-  const r = await fetch(LATEST, {
+/** Asks GitHub for the versions that are newer than this one. */
+async function check() {
+  show({ step: 'checking' });
+  const r = await fetch(RELEASES, {
     headers: { Accept: 'application/vnd.github+json' },
     signal: AbortSignal.timeout(20000),
   }).catch(() => {
@@ -309,40 +237,172 @@ async function check(asked) {
   if (!r.ok) {
     throw new Error(`Could not look for updates. GitHub answered ${r.status}. Try again later.`);
   }
-  const release = await r.json();
+  const all = (await r.json())
+    .filter(x => !x.draft && !x.prerelease && /^v\d+\.\d+\.\d+$/.test(x.tag_name))
+    .sort((a, b) => (newer(a.tag_name, b.tag_name) ? -1 : 1));
   state({ checked: Date.now() });
-  if (!newer(String(release.tag_name), own())) {
-    if (asked) {
-      vscode.window.showInformationMessage(`Copper ${own()} is the newest version.`);
-    }
+  const fresh = all.filter(x => newer(x.tag_name, own()));
+  const list = fresh.length ? fresh : all.filter(x => x.tag_name === `v${own()}`);
+  const news = list.map(x => ({
+    version: x.tag_name.slice(1),
+    date: x.published_at,
+    notes: notes(x.body),
+  }));
+  if (!fresh.length) {
+    show({ step: 'newest', news });
     return;
   }
-  const want = pick(release);
+  const want = pick(fresh[0]);
+  const { version } = news[0];
   if (!want || !installed()) {
-    const text = `Copper ${release.tag_name.replace(/^v/, '')} is out, but this copy cannot update itself.`;
-    vscode.window.showInformationMessage(text, OPEN_PAGE).then(x => x && openPage());
+    show({ step: 'manual', version, news });
     return;
   }
   const { ready } = state();
   const have = ready && ready.sha256 === want.sha256 && fs.existsSync(path.join(dir(), ready.name));
-  if (!have) {
-    if (!asked && mode() === 'notify') {
-      const text = `Copper ${want.version} is available (${U.size(want.size)}).`;
-      const answer = await vscode.window.showInformationMessage(text, 'Download', NEWS);
-      if (answer === NEWS) {
-        openPage();
-      }
-      if (answer !== 'Download') {
-        return;
-      }
-      asked = true;
-    }
-    await get(want, asked);
-  }
-  offer(want.version); // not awaited: the message may stay open for hours
+  show({ step: have ? 'ready' : 'available', version, news, want, size: want.size });
 }
 
-/** After an update: says so once and removes the download. */
+async function get() {
+  const { want } = now;
+  const target = path.join(dir(), want.name);
+  for (const f of fs.readdirSync(dir())) {
+    if (/^Copper-/.test(f) && !f.startsWith(want.name)) {
+      fs.rmSync(path.join(dir(), f), { force: true }); // an older download
+    }
+  }
+  show({ step: 'downloading', percent: 0 });
+  await download(want, target, done => {
+    const percent = Math.floor((done / want.size) * 100);
+    if (percent !== now.percent) {
+      show({ percent });
+    }
+  });
+  state({ ready: want });
+  show({ step: 'ready' });
+}
+
+/** Installs the package. Where the system wants a password, that happens in a terminal, where it can be typed. */
+async function installPackage(file, hash) {
+  const args = ['sh', '-c', LINUX, 'copper-update', file, hash];
+  const free = await U.run('sudo', ['-n', 'true'], { allowFail: true }).catch(() => ({ code: 1 }));
+  if (free.code === 0) {
+    await U.run('sudo', ['-n', ...args]);
+    return;
+  }
+  if (panel) {
+    panel.dispose(); // it would cover the terminal
+  }
+  if (await U.runTask('Update Copper', 'sudo', args, { focus: true, cwd: dir() })) {
+    throw new Error('Copper was not updated. The terminal shows the reason.');
+  }
+}
+
+async function install() {
+  const { ready } = state();
+  const app = installed();
+  if (!ready || !app) {
+    throw new Error('There is no downloaded update. Check for updates again.');
+  }
+  const file = path.join(dir(), ready.name);
+  show({ step: 'installing', version: ready.version });
+  if (!fs.existsSync(file) || (await sha256(file)) !== ready.sha256) {
+    fs.rmSync(file, { force: true });
+    state({ ready: undefined });
+    throw new Error('The downloaded update was damaged. Check for updates again.');
+  }
+  const request = {};
+  if (U.isWin || U.isMac) {
+    request.app = app;
+    request.swap = await unpack(file, app);
+  } else {
+    await installPackage(file, ready.sha256);
+  }
+  const temp = path.join(dir(), 'restart.tmp');
+  fs.writeFileSync(temp, JSON.stringify(request));
+  fs.renameSync(temp, path.join(dir(), 'restart.json'));
+  await U.sleep(15000);
+  show({ step: 'ready' }); // still here, so closing was refused, for example to save a file
+}
+
+/** Runs a step for the user, who sees a failure in the window, or as a message when it is closed. */
+let working = false;
+
+async function attempt(fn) {
+  if (working) {
+    return; // this window is on it already, and shows how far it is
+  }
+  working = true;
+  try {
+    if (!(await alone(fn))) {
+      throw new Error('Copper is already working on an update in another window.');
+    }
+  } catch (e) {
+    U.log('Update:', e);
+    show({ step: 'error', message: e.message });
+    if (!panel) {
+      vscode.window.showErrorMessage(e.message);
+    }
+  } finally {
+    working = false;
+  }
+}
+
+const css = U.asset('update.css');
+const script = U.asset('update.js');
+
+function open() {
+  if (panel) {
+    panel.reveal();
+  } else {
+    const v = (panel = vscode.window.createWebviewPanel(
+      'copper.popup.update',
+      'Updates',
+      vscode.ViewColumn.Active,
+      { enableScripts: true, retainContextWhenHidden: true },
+    ));
+    v.onDidDispose(() => {
+      panel = undefined;
+    });
+    v.webview.onDidReceiveMessage(async m => {
+      if (m.t === 'ready') {
+        show();
+      } else if (m.t === 'close') {
+        v.dispose();
+      } else if (m.t === 'page') {
+        openPage();
+      } else if (m.t === 'check') {
+        await attempt(check);
+      } else if (m.t === 'mode') {
+        await U.cfg().update('updates', m.mode, vscode.ConfigurationTarget.Global);
+      } else if (m.t === 'install') {
+        await attempt(async () => {
+          if (now.step !== 'ready') {
+            await get();
+          }
+          if (panel) {
+            await install();
+          } else {
+            offer(); // the window was closed meanwhile, so nothing restarts by surprise
+          }
+        });
+      }
+    });
+    v.webview.html = U.page('<main id="update"></main>', script, css);
+  }
+  attempt(check);
+}
+
+/** Says that there is an update, without getting in the way. */
+async function offer() {
+  const { version, step } = now;
+  const text = step === 'ready' ? 'is ready to install' : 'is available';
+  if (await vscode.window.showInformationMessage(`Copper ${version} ${text}.`, 'Show Update')) {
+    open();
+  }
+}
+
+/** After a start: says how an update went, removes its download, or offers one that is still waiting. */
 function after() {
   const { ready, last } = state();
   const failed = path.join(dir(), 'failed.txt');
@@ -350,47 +410,60 @@ function after() {
     U.log('Update:', fs.readFileSync(failed, 'utf8'));
     fs.rmSync(failed);
     vscode.window
-      .showWarningMessage('Copper could not replace its files, so nothing changed.', OPEN_PAGE)
+      .showWarningMessage(
+        'Copper could not replace its files, so nothing changed.',
+        'Download Page',
+      )
       .then(x => x && openPage());
   }
   if (last && newer(own(), last)) {
     vscode.window
-      .showInformationMessage(`Copper was updated to ${own()}.`, NEWS)
-      .then(x => x && openPage());
+      .showInformationMessage(`Copper was updated to ${own()}.`, "What's New")
+      .then(x => x && open());
+  }
+  if (last !== own()) {
+    state({ last: own() });
   }
   if (ready && !newer(ready.version, own())) {
     fs.rmSync(path.join(dir(), ready.name), { force: true });
-    state({ ready: undefined, last: own() });
+    state({ ready: undefined });
   } else if (ready && fs.existsSync(path.join(dir(), ready.name))) {
-    state({ last: own() });
-    offer(ready.version);
-  } else if (last !== own()) {
-    state({ last: own() });
+    show({ step: 'ready', version: ready.version, want: ready, size: ready.size });
+    offer();
   }
 }
 
 async function daily() {
-  const due = () => Date.now() - (state().checked || 0) >= DAY;
-  if (mode() !== 'off' && due()) {
-    await alone(() => check(false)).catch(e => U.log('Update:', e.message));
+  if (mode() === 'off' || working || panel || Date.now() - (state().checked || 0) < DAY) {
+    return;
+  }
+  working = true;
+  try {
+    await alone(async () => {
+      await check();
+      if (now.step === 'available' && mode() === 'automatic') {
+        await get();
+      }
+      if (now.step !== 'newest') {
+        offer(); // not awaited: the message may stay open for hours
+      }
+    });
+  } catch (e) {
+    U.log('Update:', e.message);
+    show({ step: 'error', message: e.message });
+  } finally {
+    working = false;
   }
 }
 
 function activate(ctx) {
   bar = vscode.window.createStatusBarItem('copper.version', vscode.StatusBarAlignment.Left, 100000);
   bar.name = 'Copper version';
+  bar.tooltip = 'Updates';
+  bar.command = 'copper.update.check';
   show();
   bar.show();
-  U.command('copper.update.check', async () => {
-    if (!(await alone(() => check(true)))) {
-      vscode.window.showInformationMessage('Copper is already working on an update.');
-    }
-  });
-  U.command('copper.update.install', async () => {
-    if (!(await alone(install))) {
-      vscode.window.showInformationMessage('Copper is already working on an update.');
-    }
-  });
+  U.command('copper.update.check', open);
   after();
   const soon = setTimeout(daily, 30000); // not while Copper is still starting
   const hourly = setInterval(daily, 3600 * 1000); // cheap: it only reads the time of the last check
@@ -402,4 +475,4 @@ function activate(ctx) {
   });
 }
 
-module.exports = { activate, newer, pick, download };
+module.exports = { activate, newer, pick, notes, download };

@@ -12,7 +12,7 @@ Git and the C++ compiler come from Apple's command line tools. If they are missi
 
 ## Update
 
-Copper looks for a new version once a day, downloads it and asks when to restart. To look right away, open the settings menu (the gear) and choose **Check for Updates**. Copper has to be in Applications for this.
+Copper looks for a new version once a day, downloads it and tells you. To look right away, open the settings menu (the gear) and choose **Check for Updates**. The window shows what is new and installs it with one button. Copper has to be in Applications for this.
 
 By hand, or from a version before 0.5.0: quit Copper and drag the new version onto **Applications**. Settings and Python environments are kept, because they are in `~/.copper`.
 

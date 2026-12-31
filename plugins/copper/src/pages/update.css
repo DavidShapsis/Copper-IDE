@@ -1,0 +1,107 @@
+html,
+body {
+  height: 100%;
+}
+body {
+  padding: 0;
+  overflow: hidden;
+}
+#update {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 22px 16px;
+}
+header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+header p {
+  margin: 0;
+}
+.mark {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 22px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+}
+.bar {
+  flex: none;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+.bar.wait i {
+  animation: wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    transform: translateX(185%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar.wait i {
+    animation: none;
+    width: 100% !important;
+    opacity: 0.5;
+  }
+}
+.news {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.news h4 {
+  margin: 0 0 8px;
+  font-weight: 400;
+}
+.news h2 {
+  margin: 0 0 6px;
+}
+.news h2 span {
+  font-weight: 400;
+  margin-left: 6px;
+}
+.news section {
+  margin-bottom: 18px;
+}
+.news li {
+  margin: 0 0 5px 18px;
+}
+footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+footer label {
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
+}
+footer select {
+  width: auto;
+}
