@@ -8,11 +8,13 @@ An IDE for Python, Java, C++, microcontrollers and Raspberry Pi. Built on Eclips
 
 Download the newest version from [Releases](https://github.com/DavidShapsis/Copper-IDE/releases/latest).
 
-| Computer | File | Guide |
-| --- | --- | --- |
-| Windows 11 (64-bit) | `Copper-<version>-win-x64.zip` | [WINDOWS.md](WINDOWS.md) |
-| Debian, Ubuntu or a Chromebook (Intel or AMD) | `Copper-<version>-linux-x64.deb` | [LINUX.md](LINUX.md) |
-| Mac with Apple silicon | `Copper-<version>-mac-arm64.dmg` | [MACOS.md](MACOS.md) |
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `Copper-<version>-win-x64.zip` | [WINDOWS.md](WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `Copper-<version>-mac-arm64.dmg` | [MACOS.md](MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `Copper-<version>-linux-x64.deb` | [LINUX.md](LINUX.md) |
+
+**Not supported:** Windows on ARM (Snapdragon), Intel Macs, and running Copper on ARM Linux, such as a Raspberry Pi or an ARM Chromebook. Connecting to a Raspberry Pi from Copper works from any supported computer.
 
 Copper is an early version. Every version is started and tried automatically on Windows, macOS and Linux before it is published. Boards, a real Raspberry Pi and signing in to GitHub are not part of that, so problems there are possible.
 
