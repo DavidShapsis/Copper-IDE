@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.4.9",
+  "version": "0.5.0",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -436,6 +436,11 @@
         "title": "Git: Commit, Sync and History",
         "category": "Copper",
         "icon": "$(source-control)"
+      },
+      {
+        "command": "copper.update.check",
+        "title": "Check for Updates...",
+        "category": "Copper"
       }
     ],
     "menus": {
@@ -913,6 +918,10 @@
         {
           "command": "copper.git.open",
           "group": "1_view@4"
+        },
+        {
+          "command": "copper.update.check",
+          "group": "6_update"
         }
       ]
     },
@@ -1019,11 +1028,21 @@
           ],
           "description": "Names that Send Folder leaves out."
         },
-        "copper.updateRepo": {
+        "copper.updates": {
           "type": "string",
-          "default": "",
+          "enum": [
+            "automatic",
+            "notify",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Download new versions in the background and ask when to restart.",
+            "Only say that there is a new version.",
+            "Never look by itself. Check for Updates still works."
+          ],
+          "default": "automatic",
           "scope": "application",
-          "description": "GitHub repository (owner/name) to check for new versions of Copper."
+          "description": "What to do about new versions of Copper. Copper looks once a day."
         },
         "python.pythonPath": {
           "type": "string",

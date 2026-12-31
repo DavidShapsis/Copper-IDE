@@ -1,5 +1,20 @@
 # Changes
 
+## 0.5.0
+
+- **New:** Copper updates itself. Once a day it looks for a new version on GitHub, downloads it in the background and asks when to restart.
+- **New:** **Check for Updates** in the settings menu (the gear), in File > Preferences and in Tools.
+- The setting `copper.updates` can turn the download or the daily check off.
+- **Fixed:** on Chromebooks, Copper could start without ever showing its window. It now uses X11 there.
+- Older versions cannot do this yet, so 0.5.0 itself has to be installed by hand.
+
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
 ## 0.4.9
 
 - **New:** a version for the Raspberry Pi 4 and 5 and for ARM Chromebooks. It needs a 64-bit system.

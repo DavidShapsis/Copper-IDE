@@ -74,7 +74,7 @@ jobs:
           - { system: mac, os: macos-latest }
     name: Test ${{ matrix.system }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -116,8 +116,18 @@ jobs:
             echo "round $i"; if [ $((i % 2)) = 0 ]; then export NO_DEBUGGER=1; else unset NO_DEBUGGER; fi
             node scripts/smoke.cjs "$APP" pictures; sleep 3
           done
+      - name: Let it update itself
+        timeout-minutes: 15
+        run: |
+          export NODE_PATH="$PWD/pw/node_modules" DISPLAY=:7
+          case ${{ matrix.system }} in
+            linux*) . ./start.sh; APP=/opt/copper/copper ;;
+            win) export NODE_PATH=$(cygpath -w "$NODE_PATH"); APP=app/Copper/Copper.exe ;;
+            mac) APP=/Applications/Copper.app/Contents/MacOS/Copper ;;
+          esac
+          node scripts/update-test.cjs "$APP" out/Copper-* pictures
       - if: failure()
-        run: tail -40 pictures/copper.log; if [ ${{ matrix.system }} = mac ]; then python3 scripts/crashes.py; fi
+        run: tail -40 pictures/copper.log; tail -40 pictures/update.log || true; if [ ${{ matrix.system }} = mac ]; then python3 scripts/crashes.py; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with:

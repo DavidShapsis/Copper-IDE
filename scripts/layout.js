@@ -34,6 +34,18 @@ function arrangeCopper({ commands, shell, menus, toolbars }) {
     order: '3',
   });
 
+  // The same button in both places where people look for settings.
+  for (const [menu, order] of [
+    [[...MANAGE_MENU, '9_copper_update'], '1'],
+    [[...CommonMenus.FILE_SETTINGS_SUBMENU, '9_copper_update'], '1'],
+  ]) {
+    menus.registerMenuAction(menu, {
+      commandId: 'copper.update.check',
+      label: 'Check for Updates...',
+      order,
+    });
+  }
+
   // The panel with the terminals shrinks to a strip. Everything in it keeps running.
   const panel = shell.bottomPanel;
   const inPanel = widget => !!widget && shell.getAreaFor(widget) === 'bottom';

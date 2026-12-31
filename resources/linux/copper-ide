@@ -1,0 +1,9 @@
+#!/bin/sh
+# Starts Copper. On a Chromebook, its window can stay hidden with Wayland, so there it uses X11.
+if [ -e /dev/.cros_milestone ] || [ -n "$SOMMELIER_VERSION" ]; then
+  case " $* " in
+    *" --ozone-platform"*) ;;
+    *) [ -z "$DISPLAY" ] || set -- --ozone-platform=x11 "$@" ;;
+  esac
+fi
+exec /opt/copper/copper "$@"

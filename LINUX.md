@@ -25,7 +25,9 @@ If several files are in the folder, write the full file name instead of the `*`.
 
 ## Update
 
-Close Copper and install the newer file the same way. To remove the old version first:
+Copper looks for a new version once a day, downloads it and asks when to restart. To look right away, open the settings menu (the gear) and choose **Check for Updates**. The terminal in Copper may ask for your password.
+
+By hand, or from a version before 0.5.0: close Copper and install the newer file the same way. To remove the old version first:
 
 ```
 sudo apt remove copper-ide

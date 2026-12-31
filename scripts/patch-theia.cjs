@@ -85,7 +85,7 @@ for (const [from, to] of [
   patch(
     W,
     "import debounce from '@theia/core/shared/lodash.debounce';",
-    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
+    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { CommonMenus } from '@theia/core/lib/browser/common-menus';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
   );
   patch(
     W,
@@ -277,6 +277,17 @@ patch(
   `                this.initialWindow = await this.createWindow({ ...options });
                 if (process.platform === 'linux') this.initialWindow.loadFile(path.join(this.globals.THEIA_APP_PROJECT_PATH, 'resources/splash.html'), { hash: 'full' }).catch(() => { });
 `,
+);
+// The window waits for one signal that its first picture is drawn. If that gets lost, it would stay hidden for good.
+patch(
+  'core/lib/electron-main/theia-electron-window.js',
+  "this._window.once('ready-to-show', () => this._window.show());",
+  `const show = () => {
+            clearTimeout(late);
+            if (!this._window.isDestroyed() && !this._window.isVisible()) this._window.show();
+        };
+        const late = setTimeout(show, 5000);
+        this._window.once('ready-to-show', show);`,
 );
 // The bottom bar leaves out what is rarely needed there. The settings menu has the file settings, and the Git window the rest.
 patch(

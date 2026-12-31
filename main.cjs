@@ -48,4 +48,15 @@ require('electron').app.commandLine.appendSwitch(
   'js-flags',
   '--invocation-count-for-maglev=1500 --invocation-count-for-turbofan=10000 --min-semi-space-size=8',
 ); // less time spent tuning code that runs only while starting
+// Lets an update close Copper and open the new version.
+try {
+  require('./resources/update/main.cjs').watch(path.join(os.homedir(), '.copper', 'updates'), [
+    'THEIA_DEFAULT_PLUGINS',
+    'THEIA_CONFIG_DIR',
+    'THEIA_NO_SPLASH',
+    'NODE_COMPILE_CACHE',
+  ]);
+} catch (e) {
+  console.error('Updates need a restart by hand:', e.message);
+}
 import(pathToFileURL(path.join(__dirname, 'lib', 'backend', 'electron-main.js')).href);

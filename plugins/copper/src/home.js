@@ -297,22 +297,6 @@ function activate(ctx) {
       }
     }, 800);
   }
-  const repo = U.cfg().get('updateRepo', '');
-  if (/^[\w.-]+\/[\w.-]+$/.test(repo)) {
-    fetch(`https://api.github.com/repos/${repo}/releases/latest`)
-      .then(r => r.ok && r.json())
-      .then(r => {
-        const n = v => v.replace(/^v/, '').split('.').map(Number);
-        const a = r && n(r.tag_name);
-        const b = n(ctx.extension.packageJSON.version);
-        if (a && (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0) {
-          vscode.window
-            .showInformationMessage(`Copper ${r.tag_name} is available.`, 'Get it')
-            .then(x => x && vscode.env.openExternal(vscode.Uri.parse(r.html_url)));
-        }
-      })
-      .catch(e => U.log('Update check:', e.message));
-  }
 }
 
 module.exports = { activate, START };

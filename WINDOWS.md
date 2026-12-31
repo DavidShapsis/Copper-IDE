@@ -12,6 +12,10 @@ To start it faster next time, right-click `Copper.exe` and pin it or make a shor
 
 ## Update
 
+Copper looks for a new version once a day, downloads it and asks when to restart. To look right away, open the settings menu (the gear) and choose **Check for Updates**. Only the files of Copper itself are replaced.
+
+By hand, or from a version before 0.5.0:
+
 1. Close Copper and delete the old `Copper` folder.
 2. Unzip the new version in the same place.
 

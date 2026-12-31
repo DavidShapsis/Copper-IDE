@@ -14,12 +14,12 @@ scripts/add-java.sh "$JV" "$A/plugins" linux; B=$A/plugins/copper; rm -rf "$B/re
 find "$B/node_modules/@serialport/bindings-cpp/prebuilds" -mindepth 1 -maxdepth 1 ! -name linux-$CPU -exec rm -rf {} +; find "$R/locales" -type f ! -name "en-US.pak" -delete
 cp README.md "$R/"; cp resources/logo.svg "$W/usr/share/icons/hicolor/scalable/apps/copper-ide.svg"
 python3 -c 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGBA").resize((256,256)).save(sys.argv[2])' resources/icon.png "$W/usr/share/icons/hicolor/256x256/apps/copper-ide.png"
-ln -s /opt/copper/copper "$W/usr/bin/copper-ide"
+install -m 755 resources/linux/copper-ide "$W/usr/bin/copper-ide"
 cat > "$W/usr/share/applications/copper-ide.desktop" <<D
 [Desktop Entry]
 Name=Copper
 Comment=Code, boards and Pis in one place
-Exec=/opt/copper/copper %F
+Exec=/usr/bin/copper-ide %F
 Icon=copper-ide
 Type=Application
 Terminal=false
