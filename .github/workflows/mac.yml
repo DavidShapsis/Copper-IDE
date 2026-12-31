@@ -37,6 +37,9 @@ jobs:
           scripts/build-mac.sh dl/electron.zip dl/ffmpeg.zip dl/clangd.zip dl/uv.tgz dl/java.vsix out
           ls -la out; shasum -a 256 out/*
       - name: Test
+        timeout-minutes: 15
+        env:
+          ROUNDS: 12
         run: |
           npm test
           npm install --prefix "$RUNNER_TEMP/pw" playwright-core@1.56.0 --no-audit --no-fund

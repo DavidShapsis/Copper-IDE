@@ -63,6 +63,52 @@ const read = name => fs.readFileSync(path.join(project, name), 'utf8');
     window.moveTo(0, 0);
     window.resizeTo(screen.availWidth, screen.availHeight); // small windows hide some side icons
   });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Debugger.enable');
+  // When the window stops answering, this shows what it and the other processes are doing, and ends the test.
+  const frozen = async step => {
+    console.log(`FAIL the window froze at: ${step}`);
+    const paused = new Promise(r => cdp.once('Debugger.paused', r));
+    cdp.send('Debugger.pause').catch(() => {});
+    const stack = await Promise.race([paused, wait(8000)]);
+    for (const f of stack?.callFrames?.slice(0, 25) ?? []) {
+      let near = '';
+      try {
+        const lines = fs.readFileSync(new URL(f.url), 'utf8').split('\n');
+        const { lineNumber: l, columnNumber: c } = f.location;
+        near = lines[l].slice(Math.max(0, c - 60), c + 90);
+      } catch {
+        /* no source */
+      }
+      console.log(`== ${f.functionName || '(anonymous)'} ${near}`);
+    }
+    if (!stack) console.log('== the page runs no code of its own');
+    const ps = execFileSync('ps', ['-Ao', 'pid,ppid,%cpu,state,args'], { encoding: 'utf8' })
+      .split('\n')
+      .filter(l => /copper|lldb|debugserver|hello/i.test(l) && !/smoke|ps -Ao/.test(l));
+    for (const l of ps) console.log('== ' + l.slice(0, 230));
+    if (process.platform === 'darwin') {
+      for (const l of ps.filter(x => /type=renderer|MacOS\/Copper|lldb/.test(x)).slice(0, 4)) {
+        const pid = l.trim().split(/\s+/)[0];
+        try {
+          const text = execFileSync('sample', [pid, '1', '-mayDie'], { encoding: 'utf8' });
+          console.log(`== sample of ${pid}`);
+          const at = text.indexOf('Call graph:');
+          for (const x of text.slice(at).split('\n').slice(1, 32))
+            console.log('== ' + x.slice(0, 190));
+        } catch (e) {
+          console.log('==', e.message.slice(0, 200));
+        }
+      }
+    }
+    process.exit(1);
+  };
+  const press = page.keyboard.press.bind(page.keyboard);
+  page.keyboard.press = async key => {
+    const timer = setTimeout(() => frozen(`key ${key}`), 25000);
+    await press(key);
+    clearTimeout(timer);
+  };
   const shot = name =>
     page.screenshot({ path: path.join(pictures, `${name}.png`) }).catch(() => {});
   const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
@@ -160,6 +206,18 @@ const read = name => fs.readFileSync(path.join(project, name), 'utf8');
     (await page.locator('.theia-notification-message').allInnerTexts()).join(' | '),
   );
   await shot('4-debug');
+  // Starting and stopping the debugger again and again used to freeze the Mac version.
+  const stopped =
+    '.debug-top-stack-frame-line, .theia-debug-top-stack-frame, .codicon-debug-stackframe';
+  let rounds = 0;
+  for (; rounds < (Number(process.env.ROUNDS) || 3); rounds++) {
+    await page.keyboard.press('Shift+F5');
+    await wait(1500);
+    await page.keyboard.press('F5');
+    if (!(await until(() => page.locator(stopped).count(), 40))) break;
+    await wait(700);
+  }
+  ok('debugs again and again', rounds >= (Number(process.env.ROUNDS) || 3), `${rounds} times`);
   await page.keyboard.press('Shift+F5');
   await wait(1500);
   await open('Hello.java');
