@@ -96,7 +96,9 @@ if (require.main === module) {
   const file = path.join(dir, 'days.json');
   const assets = JSON.parse(fs.readFileSync(0, 'utf8'));
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
-  const days = add(old, assets, new Date().toISOString().slice(0, 10));
+  // The nightly run comes after midnight (UTC) and is about the day before. GitHub can start it hours late.
+  const day = new Date(Date.now() - 12 * 3600 * 1000).toISOString().slice(0, 10);
+  const days = add(old, assets, day);
   const rows = changes(days);
   fs.writeFileSync(file, `[\n${days.map(d => JSON.stringify(d)).join(',\n')}\n]\n`);
   fs.writeFileSync(path.join(dir, 'chart.svg'), chart(rows));

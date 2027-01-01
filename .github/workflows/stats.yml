@@ -2,7 +2,7 @@
 name: Count users
 on:
   schedule:
-    - cron: '52 23 * * *'
+    - cron: '37 0 * * *' # after midnight (UTC), for the day before
   workflow_dispatch:
 permissions:
   contents: write
