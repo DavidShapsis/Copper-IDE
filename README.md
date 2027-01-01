@@ -2,7 +2,7 @@
 
 ![Copies of Copper in use per day](chart.svg)
 
-- **Last day (-):** 0
+- **Last day (2027-01-01):** 0
 - **Average of the last 7 days:** 0.0
 - **Opted out, in total:** 0
 
