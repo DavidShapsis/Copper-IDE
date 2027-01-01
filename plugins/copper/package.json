@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -1104,6 +1104,12 @@
             ".theia"
           ],
           "description": "Names that Send Folder leaves out."
+        },
+        "copper.countMe": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Count this Copper as one user, once a day. It is anonymous: Copper downloads a tiny file from GitHub, and GitHub counts the downloads."
         },
         "copper.updates": {
           "type": "string",

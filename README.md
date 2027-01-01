@@ -2,7 +2,7 @@
 
 An IDE for Python, Java, C++, microcontrollers and Raspberry Pi. Built on Eclipse Theia.
 
-![Copper with a Pico W project: the code, the pinout of the board beside it and a program running in the terminal](docs/copper.png)
+![A tour of Copper: running a Python file, suggestions from the project, an error in plain words, the pinout of a Pico beside the code, a commit in the Git window and a 3D model](docs/demo.gif)
 
 ## Install
 
@@ -141,6 +141,12 @@ The house at the top left opens Home. The **Tools** menu has everything Copper a
 ## Problems
 
 Open **View > Output** and choose **Copper** to see what happened. Settings are in `~/.copper` (`%USERPROFILE%\.copper` on Windows). Deleting the `ide` folder in it resets the app. The setup guides explain how to remove Copper.
+
+## Counting users
+
+Once a day, Copper downloads a tiny file from the [releases](https://github.com/DavidShapsis/Copper-IDE/releases/tag/counter) of this project, and GitHub counts the downloads. That shows me how many people use Copper, on which systems and in which version. It sends no name, no ID and nothing about your files. Like with any download, GitHub sees your IP address, but I do not. [The results are public](https://github.com/DavidShapsis/Copper-IDE/tree/stats).
+
+Copper tells you when it counts. To stop it, choose **Opt Out** there, or turn off the setting `copper.countMe`. Copper counts that once, with another file, and then never again.
 
 ## For developers
 

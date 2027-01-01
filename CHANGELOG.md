@@ -1,12 +1,9 @@
 # Changes
 
-## 0.5.4
+## 0.5.5
 
-- **New:** sign in to Claude and GitHub from the account button at the top right. Accounts that are signed in, including Copilot, are listed there, with **Sign Out**. The chat and the terminal version of Claude Code use the same sign-in.
-- **Fixed:** the account button said that you were not signed in, even with Claude or Copilot signed in.
-- **Fixed:** a sign-in to Copilot could be forgotten when you closed Copper within a minute.
-- **Fixed:** the update window gave up when the connection dropped once. Now it tries again.
-- The arrow that opens the minimized panel stays at the right, where the arrow to minimize it was.
+- **New:** Copper counts how many people use it, anonymously, and says so when it does. Once a day it downloads a tiny file from GitHub, which counts the downloads. Choose **Hide Forever** or **Opt Out** in the message. [How it works](https://github.com/DavidShapsis/Copper-IDE#counting-users).
+- **Fixed:** running a file again showed the message "Error killing task".
 
 | System | Processor | File | Guide |
 | --- | --- | --- | --- |
@@ -14,6 +11,14 @@
 | macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
 | Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
 | Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
+## 0.5.4
+
+- **New:** sign in to Claude and GitHub from the account button at the top right. Accounts that are signed in, including Copilot, are listed there, with **Sign Out**. The chat and the terminal version of Claude Code use the same sign-in.
+- **Fixed:** the account button said that you were not signed in, even with Claude or Copilot signed in.
+- **Fixed:** a sign-in to Copilot could be forgotten when you closed Copper within a minute.
+- **Fixed:** the update window gave up when the connection dropped once. Now it tries again.
+- The arrow that opens the minimized panel stays at the right, where the arrow to minimize it was.
 
 ## 0.5.3
 

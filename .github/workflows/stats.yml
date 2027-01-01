@@ -1,0 +1,27 @@
+# Once a day: writes down how many copies of Copper were in use, to the branch "stats". See "Counting users" in the README.
+name: Count users
+on:
+  schedule:
+    - cron: '52 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/counter" --jq .assets > /tmp/assets.json || { echo "There is no counter yet. The next release makes it."; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin stats; then
+            git worktree add -q /tmp/stats FETCH_HEAD
+          else
+            git worktree add -q --detach /tmp/stats; git -C /tmp/stats checkout -q --orphan stats; git -C /tmp/stats rm -rfq .
+          fi
+          node scripts/stats.cjs /tmp/stats < /tmp/assets.json
+          cd /tmp/stats; git add -A; git diff --cached --quiet || { git commit -qm "$(date -u +%F)"; git push -q origin HEAD:refs/heads/stats; }

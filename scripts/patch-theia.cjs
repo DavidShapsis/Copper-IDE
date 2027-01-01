@@ -471,3 +471,13 @@ patch(
   '        await fs.writeJSON(pathToFile, data);\n',
   '        await fs.writeJSON(`${pathToFile}.new`, data);\n        await fs.rename(`${pathToFile}.new`, pathToFile);\n',
 );
+// Ending a program that has just ended by itself is no error, for example when a file runs for the second time.
+patch(
+  'task/lib/browser/task-service.js',
+  "            this.logger.error(`Error killing task '${id}': ${error}`);\n",
+  `            if (/Could not find task to kill/.test(String(error))) {
+                return;
+            }
+            this.logger.error(\`Error killing task '\${id}': \${error}\`);
+`,
+);

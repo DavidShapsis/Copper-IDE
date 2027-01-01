@@ -42,3 +42,15 @@ jobs:
           awk -v v="## $V" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
           (cd out && sha256sum Copper-*) | sed '1i\\n### Checksums (SHA-256)\n```' >> notes.md; echo '```' >> notes.md
           gh release create "v$V" out/Copper-* --target "$GITHUB_SHA" --title "Copper $V" --notes-file notes.md
+      # Copper counts its users with these files, see "Counting users" in the README. It is no version, so it stays a pre-release.
+      - name: Files for counting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p 'require("./package.json").version'); mkdir count; cd count
+          for s in win32-x64 darwin-arm64 linux-x64 linux-arm64; do echo "Copper counts its users by how often this file is downloaded. It has nothing else in it." > "active-$V-$s.txt"; done
+          gh release view counter > /dev/null 2>&1 || {
+            echo "Someone opted out of being counted." > opted-out.txt
+            gh release create counter opted-out.txt --prerelease --target "$GITHUB_SHA" --title "Counter (not a version of Copper)" --notes "Copper counts its users by how often these files are downloaded. There is nothing to install here. See [Counting users](https://github.com/$GITHUB_REPOSITORY#counting-users)."
+          }
+          gh release upload counter active-*.txt
