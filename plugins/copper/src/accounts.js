@@ -245,4 +245,4 @@ function activate(ctx) {
   ctx.subscriptions.push({ dispose: () => clearTimeout(later) });
 }
 
-module.exports = { activate };
+module.exports = { activate, claude: () => session && session.account.label };

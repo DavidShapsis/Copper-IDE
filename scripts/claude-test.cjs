@@ -237,6 +237,10 @@ const until = async (check, seconds) => {
   await wait(1500);
   ok('stops when asked', !(await waits.isVisible()), await messages());
 
+  const todo = page.locator('[id="copper.todo"]').filter({ visible: true });
+  await run('P', 'main.py');
+  ok('has no list of tasks without a sign-in', !(await todo.count()));
+
   // A made-up sign-in in the place where the program keeps the real one: the menu and the open chat have to notice it.
   if (!mac) {
     const dir = path.join(home, '.claude');
@@ -266,6 +270,18 @@ const until = async (check, seconds) => {
       now.some(x => /\(Claude\)/.test(x)),
       now.join(' | '),
     );
+    await page.keyboard.press('Escape');
+    await run('P', 'main.py');
+    // the buttons are above the side that one works in, and the chat may have taken the focus
+    await page.locator('.monaco-editor .view-lines').filter({ visible: true }).first().click();
+    ok('has the list of tasks with a sign-in', await until(() => todo.count(), 15));
+    await todo.first().click();
+    const box = page.locator('.copper-todo');
+    ok('the list opens', await until(() => box.count(), 10), await box.allInnerTexts());
+    await wait(2500);
+    const dialog2 = page.locator('.dialogBlock');
+    const asked = (await dialog2.allInnerTexts()).join(' ').replace(/\s+/g, ' ');
+    ok('asks before Claude reads a file', /Let Claude read this file/.test(asked), asked);
     fs.rmSync(file, { force: true });
   }
   console.log(bad ? `${bad} failed` : 'all passed');

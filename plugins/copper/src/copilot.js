@@ -206,6 +206,155 @@ class Server {
   }
 }
 
+/**
+ * The same program in the way that editors use for conversations (the Agent Client Protocol: one JSON message per line).
+ * It asks in the mode that only answers, and turns down every wish to use a tool, so it cannot change a file.
+ */
+class Chat {
+  constructor() {
+    this.waiting = new Map();
+    this.next = 0;
+    this.rest = '';
+    this.home = U.dataDir('copilot-chat'); // an empty folder, not the project
+    this.process = cp.spawn(process.execPath, ['--max-old-space-size=512', program(), '--acp'], {
+      cwd: this.home,
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: '1',
+        GITHUB_COPILOT_ACP_USE_CLI: '0', // not another Copilot that may be on this computer
+      },
+      windowsHide: true,
+      stdio: ['pipe', 'pipe', 'ignore'],
+    });
+    this.process.stdout.setEncoding('utf8').on('data', d => this.read(d));
+    this.process.stdin.on('error', () => {});
+    this.process.on('error', () => this.end());
+    this.process.on('exit', () => this.end());
+    this.ready = this.begin();
+    this.ready.catch(() => {});
+  }
+  async begin() {
+    const { version } = U.ctx.extension.packageJSON;
+    const hello = {
+      protocolVersion: 1,
+      clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
+      clientInfo: { name: 'Copper', version },
+    };
+    // What comes before it is ready gets lost, so say hello until it answers.
+    for (let i = 0; i < 20 && !this.known; i++) {
+      this.ask('initialize', hello).then(
+        () => (this.known = true),
+        () => {},
+      );
+      for (let k = 0; k < 15 && !this.known && !this.ended; k++) {
+        await U.sleep(100);
+      }
+    }
+    if (!this.known) {
+      throw new Error('Copilot did not start. Try again.');
+    }
+  }
+  send(m) {
+    this.process.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`);
+  }
+  ask(method, params) {
+    const id = ++this.next;
+    return new Promise((resolve, reject) => {
+      if (this.ended) {
+        return reject(new Error('Copilot stopped. Try again.'));
+      }
+      this.waiting.set(id, { resolve, reject });
+      this.send({ id, method, params });
+    });
+  }
+  read(data) {
+    this.rest += data;
+    const lines = this.rest.split('\n');
+    this.rest = lines.pop();
+    for (const line of lines.filter(x => x.startsWith('{'))) {
+      const m = JSON.parse(line);
+      const update = m.method === 'session/update' && m.params.update;
+      const w = !m.method && this.waiting.get(m.id);
+      if (update && update.sessionUpdate === 'agent_message_chunk') {
+        this.answer += (update.content && update.content.text) || '';
+      } else if (m.method === 'session/request_permission') {
+        this.send({ id: m.id, result: { outcome: { outcome: 'cancelled' } } });
+      } else if (m.method && m.id !== undefined) {
+        this.send({ id: m.id, error: { code: -32601, message: 'Copper does not do this.' } });
+      } else if (w) {
+        this.waiting.delete(m.id);
+        m.error ? w.reject(new Error(m.error.message)) : w.resolve(m.result);
+      }
+    }
+  }
+  /** One question, one answer, in a conversation of its own. */
+  async prompt(text, cancel) {
+    clearTimeout(this.idle);
+    await this.ready;
+    const s = await this.ask('session/new', { cwd: this.home, mcpServers: [] });
+    const { sessionId } = s;
+    const only = ((s.modes && s.modes.availableModes) || []).find(m => /^ask$/i.test(m.id));
+    if (only) {
+      await this.ask('session/set_mode', { sessionId, modeId: only.id });
+    }
+    this.answer = '';
+    cancel(() => this.send({ method: 'session/cancel', params: { sessionId } }));
+    const late = setTimeout(() => this.end(), 120000);
+    try {
+      const r = await this.ask('session/prompt', { sessionId, prompt: [{ type: 'text', text }] });
+      if (r.stopReason === 'cancelled') {
+        throw new Error('Stopped.');
+      }
+      return this.answer;
+    } finally {
+      clearTimeout(late);
+      this.idle = setTimeout(() => this.end(), 3 * 60 * 1000);
+    }
+  }
+  end() {
+    clearTimeout(this.idle);
+    this.ended = true;
+    if (chat === this) {
+      chat = undefined;
+    }
+    this.process.kill();
+    for (const w of this.waiting.values()) {
+      w.reject(new Error('Copilot stopped. Try again.'));
+    }
+    this.waiting.clear();
+  }
+}
+let chat;
+let queue = Promise.resolve();
+
+/** Asks Copilot a question and gives its answer. One after the other. `cancel` gets a function that stops it. */
+function ask(text, cancel = () => {}) {
+  const mine = queue.then(async () => {
+    await download();
+    chat ||= new Chat();
+    const answer = await chat.prompt(text, cancel).catch(e => {
+      throw /auth/i.test(e.message)
+        ? new Error('Copilot needs you to sign in again. Turn its switch off and on.')
+        : e;
+    });
+    const [, problem] = /^\s*Error: ([^]*)$/.exec(answer) || [];
+    if (problem) {
+      throw new Error(`Copilot: ${problem.trim().split('\n')[0].slice(0, 200)}`);
+    }
+    return answer;
+  });
+  queue = mine.catch(() => {});
+  return mine;
+}
+const stopAll = () => {
+  if (server) {
+    server.end();
+  }
+  if (chat) {
+    chat.end();
+  }
+};
+
 let crashes = 0;
 const account = new vscode.EventEmitter();
 /** Who is signed in, for the account menu. */
@@ -356,8 +505,8 @@ async function turn(on) {
   }
   crashes = 0;
   await U.ctx.globalState.update('copilot.paused', !on);
-  if (!on && server) {
-    server.end();
+  if (!on) {
+    stopAll();
   }
   changed();
   return on;
@@ -367,7 +516,7 @@ async function signOut() {
   if (signedIn()) {
     const s = await start();
     await s.ask('signOut', {}).catch(e => U.log('Copilot:', e.message));
-    s.end();
+    stopAll();
   }
   await U.ctx.globalState.update('copilot.on', false);
   await U.ctx.globalState.update('copilot.user', undefined);
@@ -404,7 +553,7 @@ function activate(ctx, onChange) {
   });
   ctx.subscriptions.push(
     vscode.workspace.onDidCloseTextDocument(d => server && server.close(d)),
-    { dispose: () => server && server.end() },
+    { dispose: stopAll },
   );
 }
 
@@ -422,6 +571,7 @@ module.exports = {
   onAccount: account.event,
   turn,
   allowed,
-  stop: () => server && server.end(),
+  ask,
+  stop: stopAll,
   trouble: () => trouble,
 };

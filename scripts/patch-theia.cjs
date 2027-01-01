@@ -78,7 +78,7 @@ for (const [from, to] of [
     s.trimEnd() +
       '\n' +
       mark +
-      ['popup.js', 'layout.js']
+      ['popup.js', 'layout.js', 'todo.js']
         .map(x => fs.readFileSync(path.join(__dirname, x), 'utf8'))
         .join('\n'),
   );

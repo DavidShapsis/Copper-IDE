@@ -551,6 +551,159 @@
   inset: 6px 0;
 }
 
+/* The list "Left to do" below its button */
+.copper-todo {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: min(430px, calc(100vw - 16px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  overflow: auto;
+  background: var(--theia-editorWidget-background, var(--theia-editor-background));
+  color: var(--theia-foreground);
+  border: 1px solid var(--theia-widget-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.copper-todo:focus {
+  outline: none;
+}
+.copper-todo p,
+.copper-todo h4,
+.copper-todo ul {
+  margin: 0;
+  padding: 0;
+}
+.copper-todo h4 {
+  font-weight: 600;
+}
+.copper-todo header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.copper-todo header b {
+  flex: 1;
+}
+.copper-todo button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.copper-todo button:hover {
+  background: var(--theia-toolbar-hoverBackground);
+}
+.copper-todo button:focus-visible {
+  outline: 1px solid var(--theia-focusBorder);
+}
+.copper-todo .icon {
+  padding: 3px;
+}
+.copper-todo .choice {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--theia-widget-border);
+  border-radius: 9px;
+}
+.copper-todo .choice button {
+  padding: 1px 10px;
+}
+.copper-todo .choice .on {
+  background: var(--theia-button-background);
+  color: var(--theia-button-foreground);
+}
+.copper-todo ul {
+  list-style: none;
+}
+.copper-todo ul.early {
+  opacity: 0.6;
+}
+.copper-todo li button {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  padding: 5px 6px;
+  text-align: left;
+}
+.copper-todo li button::before {
+  content: '\2022';
+  color: var(--theia-button-background);
+}
+.copper-todo li .done::before {
+  content: '\2713';
+}
+.copper-todo li .done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.copper-todo li span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.copper-todo small {
+  color: var(--theia-descriptionForeground);
+  white-space: nowrap;
+}
+.copper-todo .wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--theia-descriptionForeground);
+}
+.copper-todo .bad {
+  color: var(--theia-errorForeground);
+}
+.copper-todo .change {
+  flex: none;
+  max-height: 260px;
+  overflow: auto;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: var(--theia-editor-background);
+  font-family: var(--theia-code-font-family, monospace);
+  font-size: 12px;
+}
+.copper-todo .change div {
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 0 10px;
+  white-space: pre;
+}
+.copper-todo .change .new {
+  background: rgba(70, 160, 90, 0.28);
+}
+.copper-todo .change .old {
+  background: rgba(200, 70, 70, 0.28);
+}
+.copper-todo footer {
+  display: flex;
+  gap: 8px;
+}
+.copper-todo footer button {
+  padding: 5px 12px;
+  border: 1px solid var(--theia-widget-border);
+}
+.copper-todo footer .main {
+  background: var(--theia-button-background);
+  border-color: transparent;
+  color: var(--theia-button-foreground);
+}
+.copper-todo footer .last {
+  margin-left: auto;
+}
+[id='copper.todo'].codicon::before {
+  color: var(--theia-icon-foreground, inherit) !important;
+}
+
 /* The Copilot switch in the bottom bar. */
 #theia-statusBar .fa-toggle-on,
 #theia-statusBar .fa-toggle-off {

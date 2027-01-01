@@ -103,6 +103,7 @@ const show = () => {
     : `GitHub Copilot is off. Click to ${C.signedIn() ? 'turn it on' : 'sign in and turn it on'}.`;
   copilot.accessibilityInformation = { label: copilot.tooltip };
   copilot.show();
+  vscode.commands.executeCommand('setContext', 'copper.copilot.on', copilotOn());
 };
 
 const provider = {

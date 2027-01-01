@@ -1,8 +1,8 @@
 # Changes
 
-## 0.5.6
+## 0.5.7
 
-- **Claude Code** no longer adds a column at the right for its icon. The button next to Run has its logo instead.
+- **New: Left to do.** The checklist button above a code file shows what still has to be coded in it. Copilot or Claude reads the file, its comments and its empty functions. **Fix one by one** then proposes the changes, and you apply or skip each one. The button is there when Copilot is switched on or Claude is signed in. With both, you choose.
 
 | System | Processor | File | Guide |
 | --- | --- | --- | --- |
@@ -10,6 +10,10 @@
 | macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
 | Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
 | Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
+## 0.5.6
+
+- **Claude Code** no longer adds a column at the right for its icon. The button next to Run has its logo instead.
 
 ## 0.5.5
 
