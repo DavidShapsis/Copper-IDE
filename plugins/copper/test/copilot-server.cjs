@@ -8,6 +8,7 @@ const send = m => {
 const DO = {
   initialize: () => ({ capabilities: {} }),
   signIn: () => ({ userCode: 'TEST-CODE', command: { command: 'finish', arguments: [] } }),
+  checkStatus: () => ({ status: 'OK', user: 'tester' }),
   signOut: () => ({ status: 'NotSignedIn' }),
   'workspace/executeCommand': p => {
     require('fs').appendFileSync(process.env.COPPER_COPILOT_LOG, `${p.command}\n`);

@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -19,6 +19,16 @@
   ],
   "icon": "media/icon.png",
   "contributes": {
+    "authentication": [
+      {
+        "id": "copper-claude",
+        "label": "Claude"
+      },
+      {
+        "id": "copper-copilot",
+        "label": "GitHub Copilot"
+      }
+    ],
     "commands": [
       {
         "command": "copper.home",
@@ -440,6 +450,11 @@
       {
         "command": "copper.update.check",
         "title": "Check for Updates...",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.claude.signin",
+        "title": "Sign In to Claude",
         "category": "Copper"
       },
       {

@@ -511,6 +511,11 @@
   white-space: nowrap;
   cursor: pointer;
 }
+#copper-strip button:last-child {
+  flex: none;
+  margin-right: -8px; /* right below the button to minimize */
+  margin-left: auto;
+}
 #copper-strip button:hover {
   background: var(--theia-button-secondaryBackground);
 }

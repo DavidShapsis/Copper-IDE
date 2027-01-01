@@ -85,7 +85,7 @@ for (const [from, to] of [
   patch(
     W,
     "import debounce from '@theia/core/shared/lodash.debounce';",
-    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { CommonMenus } from '@theia/core/lib/browser/common-menus';\nimport { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
+    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { ACCOUNTS_MENU, MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { CommonMenus } from '@theia/core/lib/browser/common-menus';\nimport { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
   );
   patch(
     W,
@@ -422,4 +422,52 @@ patch(
         }
         else if (widget instanceof ViewContainer) {
 `,
+);
+// The account menu: Copper has its own sign-in buttons there, so it does not say that there are no accounts. It also lists
+// accounts that were there before Copper started.
+patch(
+  'core/lib/browser/authentication-service.js',
+  '        if (!hasSession && !this.noAccountsMenuItem) {\n',
+  '        if (false && !hasSession && !this.noAccountsMenuItem) {\n',
+);
+patch(
+  'core/lib/browser/authentication-service.js',
+  '        this.onDidRegisterAuthenticationProviderEmitter.fire({ id, label: authenticationProvider.label });\n',
+  `        this.onDidRegisterAuthenticationProviderEmitter.fire({ id, label: authenticationProvider.label });
+        setTimeout(async () => {
+            const added = await authenticationProvider.getSessions();
+            if (added?.length) {
+                const event = { added, removed: [], changed: [] };
+                await authenticationProvider.updateSessionItems(event);
+                await this.handleSessionChange({ providerId: id, label: authenticationProvider.label, event });
+            }
+        }, 1000);
+`,
+);
+// What extensions remember, such as a sign-in, was saved once a minute and lost when Copper closed before that. Now it is
+// saved right away, in one step so that the file is never half written.
+const memory = 'plugin-ext/lib/main/node/plugins-key-value-storage.js';
+patch(
+  memory,
+  '        this.storesToSync.add(store);\n',
+  `        this.storesToSync.add(store);
+        clearTimeout(this.saving);
+        this.saving = setTimeout(async () => {
+            const stores = [...this.storesToSync];
+            this.storesToSync.clear();
+            for (const { fsPath, values } of stores) {
+                await this.fsLocking.lockPath(fsPath, file => this.writeToFile(file, values)).catch(e => this.logger.error('Could not save', fsPath, e));
+            }
+        }, 400);
+`,
+);
+patch(
+  memory,
+  "        process.once('beforeExit', () => this.dispose());\n        this.syncStores();\n",
+  "        process.once('beforeExit', () => this.dispose()); // set() saves\n",
+);
+patch(
+  memory,
+  '        await fs.writeJSON(pathToFile, data);\n',
+  '        await fs.writeJSON(`${pathToFile}.new`, data);\n        await fs.rename(`${pathToFile}.new`, pathToFile);\n',
 );

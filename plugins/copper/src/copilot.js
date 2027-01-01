@@ -207,6 +207,20 @@ class Server {
 }
 
 let crashes = 0;
+const account = new vscode.EventEmitter();
+/** Who is signed in, for the account menu. */
+const user = () => (signedIn() ? U.ctx.globalState.get('copilot.user') || 'Signed in' : undefined);
+
+/** The sign-in before 0.5.4 did not keep the name, so this asks for it once. */
+async function learn() {
+  if (isOn() && !U.ctx.globalState.get('copilot.user')) {
+    const r = await (await start()).ask('checkStatus', {});
+    if (r && r.user) {
+      await U.ctx.globalState.update('copilot.user', r.user);
+      account.fire();
+    }
+  }
+}
 
 async function start() {
   if (!server) {
@@ -325,8 +339,10 @@ async function askToSignIn() {
   }
   await U.ctx.globalState.update('copilot.on', true);
   await U.ctx.globalState.update('copilot.paused', false);
+  await U.ctx.globalState.update('copilot.user', r && r.user);
   trouble = '';
   changed();
+  account.fire();
   vscode.window.showInformationMessage(
     'Copilot is on. The switch at the bottom right turns it off and on.',
   );
@@ -354,8 +370,10 @@ async function signOut() {
     s.end();
   }
   await U.ctx.globalState.update('copilot.on', false);
+  await U.ctx.globalState.update('copilot.user', undefined);
   trouble = '';
   changed();
+  account.fire();
   vscode.window.showInformationMessage(
     'Copilot is off. Suggestions come from this computer again.',
   );
@@ -397,6 +415,11 @@ module.exports = {
   offer,
   isOn,
   signedIn,
+  signIn,
+  signOut,
+  user,
+  learn,
+  onAccount: account.event,
   turn,
   allowed,
   stop: () => server && server.end(),

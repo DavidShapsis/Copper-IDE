@@ -255,6 +255,12 @@ function activate(ctx) {
       }
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(again),
+    vscode.authentication.onDidChangeSessions(e => {
+      if (e.provider.id === 'github') {
+        token = undefined; // signed out, or another account
+        again();
+      }
+    }),
   );
   U.command('copper.github.refresh', again);
   U.command('copper.github.signin', async () => {

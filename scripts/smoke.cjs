@@ -187,7 +187,7 @@ const read = name => fs.readFileSync(path.join(project, name), 'utf8');
   await shot('3-terminal');
   await page.locator('#theia-bottom-content-panel .codicon-chevron-down:visible').first().click();
   ok('minimizes to the strip', await until(() => page.locator('#copper-strip').isVisible(), 5));
-  await page.locator('#copper-strip button').first().click();
+  await page.locator('#copper-strip button').last().click();
   await open('hello.cpp');
   await page.keyboard.press('Control+F5');
   ok('compiles and runs C++', await until(() => read('cpp-out.txt') === '42', 90));

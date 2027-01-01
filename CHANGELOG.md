@@ -1,11 +1,11 @@
 # Changes
 
-## 0.5.3
+## 0.5.4
 
-- **New:** the Claude Code chat, beside your code. Press **Install** on the Home page and sign in. It is Anthropic's own extension, downloaded from Open VSX (about 180 MB). It needs a paid Claude plan or a Console account. If it does not work on a computer, Copper offers the terminal version.
-- **Ask Claude** for a commit message works with the chat too. Before, it needed the terminal version.
-- Files that you open while the chat is selected go next to the code, not on top of the chat.
-- **New:** a **Copilot** switch at the bottom right. Off means that nothing goes to GitHub Copilot, and you stay signed in. The sparkle next to it still turns all suggestions off and on.
+- **New:** sign in to Claude and GitHub from the account button at the top right. Accounts that are signed in, including Copilot, are listed there, with **Sign Out**. The chat and the terminal version of Claude Code use the same sign-in.
+- **Fixed:** the account button said that you were not signed in, even with Claude or Copilot signed in.
+- **Fixed:** a sign-in to Copilot could be forgotten when you closed Copper within a minute.
+- The arrow that opens the minimized panel stays at the right, where the arrow to minimize it was.
 
 | System | Processor | File | Guide |
 | --- | --- | --- | --- |
@@ -13,6 +13,13 @@
 | macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
 | Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
 | Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
+## 0.5.3
+
+- **New:** the Claude Code chat, beside your code. Press **Install** on the Home page and sign in. It is Anthropic's own extension, downloaded from Open VSX (about 180 MB). It needs a paid Claude plan or a Console account. If it does not work on a computer, Copper offers the terminal version.
+- **Ask Claude** for a commit message works with the chat too. Before, it needed the terminal version.
+- Files that you open while the chat is selected go next to the code, not on top of the chat.
+- **New:** a **Copilot** switch at the bottom right. Off means that nothing goes to GitHub Copilot, and you stay signed in. The sparkle next to it still turns all suggestions off and on.
 
 ## 0.5.2
 

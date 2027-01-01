@@ -173,6 +173,79 @@ const until = async (check, seconds) => {
   const again = await until(async () => signIn.test(await texts()), 90);
   ok('is still there after a restart', again && !(await yes.count()), await messages());
   await shot('claude-again');
+
+  // The account menu. The sign-in itself needs an account, so this stops at the page of Anthropic.
+  const menu = async () => {
+    await page.locator('.codicon-account').first().click();
+    await wait(1000);
+    return (await page.locator('.lm-Menu-itemLabel').allInnerTexts()).filter(Boolean);
+  };
+  const dialog = page.locator('.dialogBlock');
+  if (await dialog.count()) {
+    console.log('a question:', (await dialog.allInnerTexts()).join(' ').replace(/\s+/g, ' '));
+    await dialog.locator('button.main').last().click();
+    await wait(2000);
+  }
+  // A Mac draws its menus itself, so there the same command comes from the list.
+  const mac = process.platform === 'darwin';
+  const items = mac ? [] : await menu();
+  ok(
+    'offers both sign-ins',
+    mac || ['Claude', 'GitHub'].every(x => items.includes(`Sign In to ${x}...`)),
+    items.join(' | '),
+  );
+  if (mac) {
+    await run('Shift+P', 'Copper: Sign In to Claude');
+  } else {
+    await page.locator('.lm-Menu-item', { hasText: 'Sign In to Claude' }).first().click();
+  }
+  const rows = page.locator('.quick-input-list .monaco-list-row', { hasText: 'Claude plan' });
+  ok('asks which account', await until(() => rows.count(), 40), await messages());
+  await wait(1500);
+  await page.keyboard.press('Enter');
+  const waits = page.getByPlaceholder('Waiting for your sign-in...');
+  ok('waits for the browser', await until(() => waits.isVisible(), 20), await messages());
+  await wait(5000);
+  await shot('claude-sign-in');
+  await page.locator('.quick-input-widget .codicon-link').first().click();
+  await wait(1500);
+  ok('has a link to the page', /The link is copied/.test(await messages()), await messages());
+  await waits.focus();
+  await page.keyboard.press('Escape');
+  await wait(1500);
+  ok('stops when asked', !(await waits.isVisible()), await messages());
+
+  // A made-up sign-in in the place where the program keeps the real one: the menu and the open chat have to notice it.
+  if (!mac) {
+    const dir = path.join(home, '.claude');
+    const file = path.join(dir, '.credentials.json');
+    fs.mkdirSync(dir, { recursive: true });
+    const made = {
+      accessToken: 'test',
+      refreshToken: 'test',
+      expiresAt: Date.now() + 9e7,
+      scopes: ['user:inference', 'user:profile'],
+      subscriptionType: 'pro',
+    };
+    fs.writeFileSync(file, JSON.stringify({ claudeAiOauth: made }));
+    await run('Shift+P', 'Copper: Sign In to Claude');
+    ok(
+      'notices a sign-in',
+      await until(async () => /You are signed in/.test(await messages()), 30),
+      await messages(),
+    );
+    await wait(12000);
+    await shot('claude-signed-in');
+    const asks = /How do you want to sign in/.test(await texts());
+    ok('the chat notices it too', !asks, await texts());
+    const now = await menu();
+    ok(
+      'lists the account',
+      now.some(x => /\(Claude\)/.test(x)),
+      now.join(' | '),
+    );
+    fs.rmSync(file, { force: true });
+  }
   console.log(bad ? `${bad} failed` : 'all passed');
   app.kill();
   process.exit(bad ? 1 : 0);

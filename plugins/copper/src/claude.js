@@ -19,15 +19,17 @@ const TERMINAL = 'Use the Terminal Version';
 const waiting = () => path.join(U.dataDir('ide'), 'extensions');
 const extension = () => vscode.extensions.getExtension(ID);
 
-/** The claude program: the one on this computer, or the one that comes with the panel. */
-function program() {
-  const own = R.which('claude');
-  if (own && !/\.(cmd|bat|ps1)$/i.test(own)) {
-    return own;
-  }
+/**
+ * The claude program: the one on this computer, or the one that comes with the panel. The one of the panel is never old, so
+ * newer parts such as the sign-in ask for it first.
+ */
+function program(panelFirst) {
+  const which = R.which('claude');
+  const own = which && !/\.(cmd|bat|ps1)$/i.test(which) ? which : undefined;
   const e = extension();
-  const inside = e && path.join(e.extensionPath, 'resources', 'native-binary', U.exe('claude'));
-  return inside && fs.existsSync(inside) ? inside : undefined;
+  const file = e && path.join(e.extensionPath, 'resources', 'native-binary', U.exe('claude'));
+  const inside = file && fs.existsSync(file) ? file : undefined;
+  return panelFirst ? inside || own : own || inside;
 }
 
 /** What Open VSX has for this computer: { version, url, size, sha256 }. */
@@ -126,6 +128,15 @@ async function openPanel() {
   await (tab() && all.includes(last)
     ? vscode.commands.executeCommand(last)
     : vscode.commands.executeCommand(fresh, undefined, undefined, vscode.ViewColumn.Beside));
+}
+
+/** After a sign-in or sign-out elsewhere: an open chat that still shows the old state starts again. */
+async function renew() {
+  const old = tab();
+  if (old && extension()) {
+    await vscode.window.tabGroups.close(old);
+    await openPanel();
+  }
 }
 
 /** Once a week, after opening: gets a newer version ready. It takes the place of the old one at the next start. */
@@ -269,4 +280,4 @@ function activate() {
   tidy().catch(e => U.log('Claude Code:', e.message));
 }
 
-module.exports = { activate, open, program, has: () => !!extension() };
+module.exports = { activate, open, renew, program, has: () => !!extension() };

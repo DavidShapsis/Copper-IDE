@@ -46,6 +46,25 @@ function arrangeCopper({ commands, shell, menus, toolbars, widgets, app }) {
     });
   }
 
+  // Sign-ins that are still missing. Accounts that are there come below, with their own way out. Copilot has a sign-in of
+  // its own, so with only that one the other says what it is for.
+  for (const [label, commandId, when] of [
+    ['Claude', 'copper.claude.signin', '!copper.claude.signedIn'],
+    ['GitHub', 'copper.github.signin', '!copper.github.signedIn && !copper.copilot.signedIn'],
+    [
+      'GitHub for Pull Requests',
+      'copper.github.signin',
+      '!copper.github.signedIn && copper.copilot.signedIn',
+    ],
+  ]) {
+    menus.registerMenuAction([...ACCOUNTS_MENU, '0_copper_signin'], {
+      commandId,
+      label: `Sign In to ${label}...`,
+      order: label,
+      when,
+    });
+  }
+
   addOutlineButton({ commands, shell, toolbars, widgets, app });
 
   // The panel with the terminals shrinks to a strip. Everything in it keeps running.
@@ -84,14 +103,15 @@ function arrangeCopper({ commands, shell, menus, toolbars, widgets, app }) {
       return;
     }
     strip.node.replaceChildren(
-      button('codicon codicon-chevron-up', '', 'Open the panel again', () =>
-        shell.expandBottomPanel(),
-      ),
       ...widgets.map(w =>
         button(w.title.iconClass, w.title.label, `Open ${w.title.label}`, () => {
           shell.expandBottomPanel();
           shell.activateWidget(w.id);
         }),
+      ),
+      // at the right, where the button to minimize was
+      button('codicon codicon-chevron-up', '', 'Open the panel again', () =>
+        shell.expandBottomPanel(),
       ),
     );
   };
