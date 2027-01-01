@@ -274,6 +274,11 @@ async function open() {
 
 function activate() {
   U.command('copper.claude', open);
+  // The button next to Run has the logo of the extension once that is there.
+  const tell = () =>
+    vscode.commands.executeCommand('setContext', 'copper.claude.installed', !!extension());
+  tell();
+  U.ctx.subscriptions.push(vscode.extensions.onDidChange(tell));
   // The panel asks for this to keep files out of its place. Copper does that on its own, see patch-theia.cjs.
   U.command('workbench.action.lockEditorGroup', () => {});
   U.command('copper.claude.remove', remove);

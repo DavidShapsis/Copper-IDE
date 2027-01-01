@@ -399,15 +399,34 @@ patch(
         super.addWidget(widget, options);
 `,
 );
-// Copper has its own button for the chat. The one of the extension would open it on top of the code.
+// Claude Code: one button with its logo, next to Run. It does what the button of Copper does, which is there until the
+// extension is installed: opens the chat beside the code, not on top of it.
 patch(
   'plugin-ext/lib/main/browser/menus/menus-contribution-handler.js',
   '            for (const item of items) {\n                try {\n',
-  `            for (const item of items) {
-                if (contributionPoint === 'editor/title' && /^claude-vscode\\.editor\\.open/.test(item.command)) {
+  `            let claude = 0;
+            for (const entry of items) {
+                const isClaude = contributionPoint === 'editor/title' && /^claude-vscode\\.editor\\.open/.test(entry.command);
+                if (isClaude && claude++) {
                     continue;
                 }
+                const item = isClaude ? { ...entry, group: 'navigation@9', when: undefined } : entry;
                 try {
+`,
+);
+patch(
+  'plugin-ext/lib/main/browser/menus/menus-contribution-handler.js',
+  'run: (effeciveMenuPath, ...args) => this.commandRegistry.executeCommand(command, ',
+  "run: (effeciveMenuPath, ...args) => this.commandRegistry.executeCommand(isClaude ? 'copper.claude' : command, ",
+);
+// Its side bar only holds the same chat again, and would take a whole column for one icon.
+patch(
+  'plugin-ext/lib/main/browser/view/plugin-view-registry.js',
+  '    registerViewContainer(location, viewContainer) {\n',
+  `    registerViewContainer(location, viewContainer) {
+        if (/^claude-/.test(viewContainer.id)) {
+            return Disposable.NULL;
+        }
 `,
 );
 // Tabs with a page of an extension say so, with the same name as in VS Code. Claude Code looks for its own tab this way.

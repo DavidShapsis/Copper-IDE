@@ -131,7 +131,29 @@ const until = async (check, seconds) => {
   const buttons = await page
     .locator('#theia-main-content-panel .item > [title], #theia-main-content-panel .item[title]')
     .evaluateAll(all => all.map(e => e.title));
-  ok('has one Claude button', !buttons.some(x => /^Claude Code: Open/.test(x)), buttons.join(', '));
+  const logos = buttons.filter(x => /Claude/.test(x));
+  const bars = (await columns()).length;
+  ok(
+    'has one Claude button in each row, the one with the logo',
+    logos.length > 0 && logos.length <= bars && !logos.includes('Open Claude Code'),
+    buttons.join(', '),
+  );
+  const icon = await page
+    .locator('#theia-main-content-panel [title^="Claude"]')
+    .first()
+    .evaluate(async e => {
+      const [, url] = /url\("(.+?)"\)/.exec(getComputedStyle(e, '::before').backgroundImage) || [];
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return `${url.slice(-60)} ${image.naturalWidth}x${image.naturalHeight}`;
+    })
+    .catch(e => e.message);
+  ok('the button has the logo', / [1-9]\d*x[1-9]\d*$/.test(icon), icon);
+  const side = await page.locator('#theia-right-content-panel').boundingBox();
+  ok('adds no column at the right', !side || side.width < 5, side && side.width);
+  const low = page.locator('#theia-statusBar .element', { hasText: 'Claude Code' });
+  console.log('Claude in the bottom bar:', await low.count());
   await run('Shift+P', 'Open Claude Code');
   ok(
     'opens once',

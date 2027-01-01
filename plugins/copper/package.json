@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -861,6 +861,7 @@
         },
         {
           "command": "copper.claude",
+          "when": "!copper.claude.installed",
           "group": "navigation@9"
         },
         {
