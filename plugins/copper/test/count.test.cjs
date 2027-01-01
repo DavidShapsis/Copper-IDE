@@ -12,6 +12,13 @@ assert.equal(again.length, 2);
 const rows = changes(days);
 assert.deepEqual(rows, [
   {
+    day: '2027-01-01',
+    people: 1,
+    systems: { 'win32-x64': 1 },
+    versions: { '0.5.5': 1 },
+    out: 1,
+  },
+  {
     day: '2027-01-02',
     people: 5,
     systems: { 'win32-x64': 3, 'linux-arm64': 2 },

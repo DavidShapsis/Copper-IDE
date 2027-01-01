@@ -18,10 +18,10 @@ const SYSTEMS = {
   'linux-arm64': 'Raspberry Pi and ARM Linux',
 };
 
-/** What was new between two looks: { day, people, systems, versions, out }. */
+/** What was new since the look before, where the first one starts at zero: { day, people, systems, versions, out }. */
 function changes(days) {
-  return days.slice(1).map(({ day, files }, i) => {
-    const before = days[i].files;
+  return days.map(({ day, files }, i) => {
+    const before = i ? days[i - 1].files : {};
     const r = { day, people: 0, systems: {}, versions: {}, out: 0 };
     for (const [name, count] of Object.entries(files)) {
       const fresh = Math.max(0, count - (before[name] || 0));
