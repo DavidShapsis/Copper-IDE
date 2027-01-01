@@ -67,6 +67,7 @@ exports.activate = ctx => {
     'home',
     'update',
     'secrets',
+    'claude',
     'boardlibs',
   ]) {
     try {

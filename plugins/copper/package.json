@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -440,6 +440,16 @@
       {
         "command": "copper.update.check",
         "title": "Check for Updates...",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.claude.remove",
+        "title": "Remove Claude Code",
+        "category": "Copper"
+      },
+      {
+        "command": "copper.copilot.toggle",
+        "title": "Turn GitHub Copilot On or Off",
         "category": "Copper"
       },
       {

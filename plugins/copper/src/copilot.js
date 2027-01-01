@@ -23,7 +23,9 @@ let changed = () => {};
 /** What went wrong last, for the tooltip of the button. */
 let trouble = '';
 
-const isOn = () => U.ctx.globalState.get('copilot.on', false);
+const signedIn = () => U.ctx.globalState.get('copilot.on', false);
+/** The switch can be off while the sign-in stays. */
+const isOn = () => signedIn() && !U.ctx.globalState.get('copilot.paused', false);
 const home = () => path.join(U.dataDir('copilot'), VERSION);
 const program = () =>
   process.env.COPPER_COPILOT_TEST || path.join(home(), 'package', 'dist', 'language-server.js');
@@ -322,16 +324,31 @@ async function askToSignIn() {
     );
   }
   await U.ctx.globalState.update('copilot.on', true);
+  await U.ctx.globalState.update('copilot.paused', false);
   trouble = '';
   changed();
   vscode.window.showInformationMessage(
-    'Copilot is on. The sparkle at the bottom right turns suggestions off and on.',
+    'Copilot is on. The switch at the bottom right turns it off and on.',
   );
   return true;
 }
 
+/** Without a sign-in, turning it on starts one. Off ends the helper, so no more code goes to GitHub. */
+async function turn(on) {
+  if (on && !signedIn()) {
+    return signIn();
+  }
+  crashes = 0;
+  await U.ctx.globalState.update('copilot.paused', !on);
+  if (!on && server) {
+    server.end();
+  }
+  changed();
+  return on;
+}
+
 async function signOut() {
-  if (isOn()) {
+  if (signedIn()) {
     const s = await start();
     await s.ask('signOut', {}).catch(e => U.log('Copilot:', e.message));
     s.end();
@@ -346,7 +363,7 @@ async function signOut() {
 
 /** After a GitHub sign-in: Copilot belongs to the same account, so offer it right away. */
 async function offer() {
-  if (isOn()) {
+  if (signedIn()) {
     return;
   }
   const text = 'Use GitHub Copilot for code suggestions too? It is free for verified students.';
@@ -379,6 +396,8 @@ module.exports = {
   shown,
   offer,
   isOn,
+  signedIn,
+  turn,
   allowed,
   stop: () => server && server.end(),
   trouble: () => trouble,

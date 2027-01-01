@@ -23,6 +23,7 @@ const LANGS = {
 const langOf = d => LANGS[path.extname(d.uri.path).toLowerCase()] || d.languageId;
 const P = new Predictor();
 let bar;
+let copilot;
 let model;
 let lastCheck = 0;
 const url = () =>
@@ -86,18 +87,22 @@ async function ai(doc, pos, token) {
 }
 
 const on = () => U.cfg().get('autocomplete.enabled', true);
+const copilotOn = () => on() && C.isOn();
 const show = () => {
-  const name = C.isOn() ? 'Copilot' : model ? 'AI' : '';
-  const from = C.isOn()
-    ? C.trouble() || 'Suggestions from GitHub Copilot and your project'
-    : model
-      ? `Suggestions from ${model}, on this computer`
-      : 'Suggestions learned from your project';
-  bar.text = on() ? `$(sparkle)${name && ` ${name}`}` : '$(circle-slash) Suggestions';
+  const from = model
+    ? `Suggestions from ${model}, on this computer`
+    : 'Suggestions learned from your project';
+  bar.text = on() ? `$(sparkle)${model ? ' AI' : ''}` : '$(circle-slash) Suggestions';
   bar.tooltip = on()
-    ? `${from}. Click to turn off.`
+    ? `${from}. Click to turn all suggestions off.`
     : 'Code suggestions are off. Click to turn on.';
   bar.show();
+  copilot.text = `Copilot $(fa-toggle-${copilotOn() ? 'on' : 'off'})`;
+  copilot.tooltip = copilotOn()
+    ? C.trouble() || 'GitHub Copilot is on. Click to turn it off.'
+    : `GitHub Copilot is off. Click to ${C.signedIn() ? 'turn it on' : 'sign in and turn it on'}.`;
+  copilot.accessibilityInformation = { label: copilot.tooltip };
+  copilot.show();
 };
 
 const provider = {
@@ -171,6 +176,8 @@ async function learn() {
 function activate(ctx) {
   bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 80);
   bar.command = 'copper.autocomplete.toggle';
+  copilot = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 81);
+  copilot.command = 'copper.copilot.toggle';
   C.activate(ctx, show);
   const timers = new Map();
   const add = d => {
@@ -180,6 +187,7 @@ function activate(ctx) {
   };
   ctx.subscriptions.push(
     bar,
+    copilot,
     vscode.languages.registerInlineCompletionItemProvider({ pattern: '**' }, provider),
     vscode.workspace.onDidOpenTextDocument(add),
     vscode.workspace.onDidChangeConfiguration(e => {
@@ -206,6 +214,12 @@ function activate(ctx) {
   U.command('copper.autocomplete.toggle', () =>
     U.cfg().update('autocomplete.enabled', !on(), vscode.ConfigurationTarget.Global),
   );
+  U.command('copper.copilot.toggle', async () => {
+    const want = !copilotOn();
+    if ((await C.turn(want)) && !on()) {
+      await U.cfg().update('autocomplete.enabled', true, vscode.ConfigurationTarget.Global);
+    }
+  });
   U.command('copper.autocomplete.setup', async () => {
     lastCheck = 0;
     if (await findModel()) {

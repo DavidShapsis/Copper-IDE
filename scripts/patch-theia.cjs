@@ -384,3 +384,42 @@ patch(
   '                const node = this.toNode(element, index++, parent);\n                if (!nodes.includes(node)) nodes.push(node);',
 );
 console.log('Theia fixes are in place');
+
+// Files that open while the Claude chat has the focus go next to the code, or left of the chat, so they do not cover it.
+patch(
+  'core/lib/browser/shell/theia-dock-panel.js',
+  '        super.addWidget(widget, options);\n',
+  `        const isChat = w => /^claude/i.test(w.viewType || '');
+        const target = options?.ref ? this.findTabBar(options.ref.title) : this.currentTabBar;
+        const chat = target && target.titles.find(t => isChat(t.owner));
+        if (chat && !isChat(widget) && widget.parent !== this && /^(tab-.*)?$/.test(options?.mode || '')) {
+            const other = find(this.tabBars(), bar => bar.titles.length > 0 && !bar.titles.some(t => isChat(t.owner)));
+            options = other ? { mode: 'tab-after', ref: other.titles[other.titles.length - 1].owner } : { mode: 'split-left', ref: chat.owner };
+        }
+        super.addWidget(widget, options);
+`,
+);
+// Copper has its own button for the chat. The one of the extension would open it on top of the code.
+patch(
+  'plugin-ext/lib/main/browser/menus/menus-contribution-handler.js',
+  '            for (const item of items) {\n                try {\n',
+  `            for (const item of items) {
+                if (contributionPoint === 'editor/title' && /^claude-vscode\\.editor\\.open/.test(item.command)) {
+                    continue;
+                }
+                try {
+`,
+);
+// Tabs with a page of an extension say so, with the same name as in VS Code. Claude Code looks for its own tab this way.
+patch(
+  'plugin-ext/lib/main/browser/tabs/tabs-main.js',
+  '        else if (widget instanceof ViewContainer) {\n',
+  `        else if (widget.viewType) {
+            return {
+                kind: TabInputKind.WebviewEditorInput,
+                viewType: \`mainThreadWebview-\${widget.viewType}\`
+            };
+        }
+        else if (widget instanceof ViewContainer) {
+`,
+);

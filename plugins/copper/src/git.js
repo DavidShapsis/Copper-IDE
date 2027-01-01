@@ -439,8 +439,8 @@ async function advise(force) {
     return;
   }
   hint = { key };
-  const exe = require('./run').which('claude');
-  const can = !!exe && !/\.(cmd|bat|ps1)$/i.test(exe);
+  const exe = require('./claude').program();
+  const can = !!exe;
   const auto = can && U.cfg().get('git.askClaude', false);
   if (!l.length || c.merge.length) {
     return send({ t: 'hint' });
@@ -450,7 +450,7 @@ async function advise(force) {
     return;
   }
   hint.diff = diff;
-  hint.exe = can ? exe : undefined;
+  hint.exe = exe;
   send({ t: 'hint', text: M.suggest(diff, await recent()), can, auto, busy: auto });
   if (auto) {
     await ask(key);

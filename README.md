@@ -108,8 +108,9 @@ Click one to open it. Everything is built in, so there is no extension store.
 <summary><b>Editor and terminal</b></summary>
 
 - **Terminal:** after a slip such as `pip install opencv`, Copper offers the right command. Setting: `copper.terminal.suggestions`.
-- **Suggestions:** gray text comes from your own project. Tab accepts it. The sparkle at the bottom right turns it off and on.
-- **GitHub Copilot (optional):** sign in under **Tools**, and gray text can complete whole functions. This sends the code around the cursor and from open files to GitHub, but never files such as `.env` or keys.
+- **Suggestions:** gray text comes from your own project. Tab accepts it. The sparkle at the bottom right turns it all off and on.
+- **Claude Code (optional):** press **Install** on the Home page to chat with Claude beside your code. This is Anthropic's own extension. Copper downloads it from [Open VSX](https://open-vsx.org/extension/Anthropic/claude-code) (about 180 MB, 360 MB installed) and checks it, because its license does not allow Copper to include it. It needs a paid Claude plan or a Console account, and sends your messages and the code Claude reads to Anthropic. **Remove Claude Code** in the command list (Ctrl+Shift+P) takes it out again.
+- **GitHub Copilot (optional):** turn on the **Copilot** switch at the bottom right and sign in, and gray text can complete whole functions. Off stops it, but keeps you signed in. This sends the code around the cursor and from open files to GitHub, but never files such as `.env` or keys.
 - **Look of code:** **Tools > Code Style** switches between VS Code's look and Copper's own.
 - **Sync on save (beta):** sends each saved file to a Pi or a board. Turn it on in **Tools > Beta Features**. It never deletes anything there.
 

@@ -126,6 +126,18 @@ jobs:
             mac) APP=/Applications/Copper.app/Contents/MacOS/Copper ;;
           esac
           node scripts/update-test.cjs "$APP" out/Copper-* pictures
+      # Downloads 180 MB from Open VSX, so releases do not depend on it.
+      - name: Claude Code
+        if: github.ref == 'refs/heads/test'
+        timeout-minutes: 12
+        run: |
+          export NODE_PATH="$PWD/pw/node_modules" DISPLAY=:7
+          case ${{ matrix.system }} in
+            linux*) . ./start.sh; APP=/opt/copper/copper ;;
+            win) export NODE_PATH=$(cygpath -w "$NODE_PATH"); APP=app/Copper/Copper.exe ;;
+            mac) APP=/Applications/Copper.app/Contents/MacOS/Copper ;;
+          esac
+          node scripts/claude-test.cjs "$APP" pictures
       - if: failure()
         run: tail -40 pictures/copper.log; tail -40 pictures/update.log || true; if [ ${{ matrix.system }} = mac ]; then python3 scripts/crashes.py; fi
       - if: always()

@@ -1,5 +1,5 @@
 'use strict';
-// The Home page, new projects, recent projects and Claude Code.
+// The Home page, new projects and recent projects.
 const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
@@ -7,6 +7,7 @@ const path = require('path');
 const U = require('./util');
 const R = require('./run');
 const Envs = require('./envs');
+const Claude = require('./claude');
 
 const TOOLS = [
   {
@@ -28,12 +29,11 @@ const TOOLS = [
     rec: false,
   },
   {
-    id: 'claudecli',
+    id: 'claude',
     name: 'Claude Code',
-    about:
-      'Chat with Claude in a tab beside your code. Needs a paid Claude plan or a Console account',
-    find: () => R.which('claude'),
-    winget: 'Anthropic.ClaudeCode',
+    about: 'Chat with Claude beside your code. Needs a paid Claude plan or a Console account',
+    find: () => Claude.has(),
+    install: () => Claude.open(),
     rec: false,
   },
 ];
@@ -41,7 +41,9 @@ let panel;
 
 async function install(id) {
   const t = TOOLS.find(x => x.id === id);
-  if (t) {
+  if (t && t.install) {
+    await t.install();
+  } else if (t) {
     if (
       await (U.isWin
         ? U.runTask(`Install ${t.name}`, 'cmd.exe', [
@@ -57,11 +59,9 @@ async function install(id) {
           ])
         : U.runTask(`Install ${t.name}`, 'sh', [
             '-c',
-            t.apt
-              ? U.isMac
-                ? 'xcode-select --install; echo "Finish the installation in the window that opened."'
-                : `sudo apt-get update && sudo apt-get install -y ${t.apt}`
-              : 'curl -fsSL https://claude.ai/install.sh | bash',
+            U.isMac
+              ? 'xcode-select --install; echo "Finish the installation in the window that opened."'
+              : `sudo apt-get update && sudo apt-get install -y ${t.apt}`,
           ]))
     ) {
       throw new Error(`${t.name} was not installed. The terminal shows the reason.`);
@@ -137,53 +137,6 @@ function open() {
   });
 }
 
-async function claude() {
-  const e = vscode.extensions.getExtension('anthropic.claude-code');
-  /* added with an older Copper */ if (e) {
-    try {
-      await e.activate();
-      const all = await vscode.commands.getCommands(true);
-      for (const c of [
-        'claude-vscode.sidebar.open',
-        'claude-vscode.editor.openLast',
-        'claude-vscode.editor.open',
-      ]) {
-        if (all.includes(c)) {
-          await vscode.commands.executeCommand(c);
-          return;
-        }
-      }
-    } catch (x) {
-      U.log('Claude extension:', x);
-    }
-  }
-  let c = R.which('claude');
-  if (!c) {
-    const a = await vscode.window.showInformationMessage(
-      'Claude Code is not installed yet.',
-      { modal: true, detail: 'It needs a paid Claude plan or a Console account.' },
-      'Install',
-    );
-    if (!a) {
-      return;
-    }
-    await install('claudecli');
-    c = R.which('claude');
-    if (!c) {
-      throw new Error('Restart Copper to finish setting up Claude Code.');
-    }
-  }
-  vscode.window
-    .createTerminal({
-      name: 'Claude Code',
-      shellPath: c,
-      cwd: U.folder(),
-      iconPath: new vscode.ThemeIcon('sparkle'),
-      location: { viewColumn: vscode.ViewColumn.Beside },
-    })
-    .show();
-}
-
 const START = {
   Python: d => {
     fs.writeFileSync(
@@ -235,7 +188,6 @@ const START = {
 
 function activate(ctx) {
   U.command('copper.home', open);
-  U.command('copper.claude', claude);
   U.command('copper.newProject', async () => {
     const k = await vscode.window.showQuickPick([...Object.keys(START), 'C++ for a board'], {
       placeHolder: 'What kind of project?',

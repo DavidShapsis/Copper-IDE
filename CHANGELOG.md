@@ -1,5 +1,19 @@
 # Changes
 
+## 0.5.3
+
+- **New:** the Claude Code chat, beside your code. Press **Install** on the Home page and sign in. It is Anthropic's own extension, downloaded from Open VSX (about 180 MB). It needs a paid Claude plan or a Console account. If it does not work on a computer, Copper offers the terminal version.
+- **Ask Claude** for a commit message works with the chat too. Before, it needed the terminal version.
+- Files that you open while the chat is selected go next to the code, not on top of the chat.
+- **New:** a **Copilot** switch at the bottom right. Off means that nothing goes to GitHub Copilot, and you stay signed in. The sparkle next to it still turns all suggestions off and on.
+
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
 ## 0.5.2
 
 **Boards**
