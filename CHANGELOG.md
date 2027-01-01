@@ -5,6 +5,7 @@
 - **New:** sign in to Claude and GitHub from the account button at the top right. Accounts that are signed in, including Copilot, are listed there, with **Sign Out**. The chat and the terminal version of Claude Code use the same sign-in.
 - **Fixed:** the account button said that you were not signed in, even with Claude or Copilot signed in.
 - **Fixed:** a sign-in to Copilot could be forgotten when you closed Copper within a minute.
+- **Fixed:** the update window gave up when the connection dropped once. Now it tries again.
 - The arrow that opens the minimized panel stays at the right, where the arrow to minimize it was.
 
 | System | Processor | File | Guide |

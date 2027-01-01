@@ -52,9 +52,14 @@ function serve() {
   const size = fs.statSync(file).size;
   const hash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
   let cut = true;
+  let asked = 0;
   const server = http.createServer((q, s) => {
     const url = `http://127.0.0.1:${server.address().port}`;
     if (q.url === '/latest') {
+      if (asked++ % 2 === 0) {
+        q.socket.destroy(); // every other question is lost, so Copper has to ask again
+        return;
+      }
       const asset = { name: path.basename(file), size, digest: `sha256:${hash}` };
       const assets = [{ ...asset, browser_download_url: `${url}/file` }];
       const body = '- **New:** a window for updates\n\n| a | b |\n### Checksums\nabc';

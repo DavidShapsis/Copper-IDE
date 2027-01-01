@@ -225,15 +225,28 @@ function show(change) {
 
 const openPage = () => vscode.env.openExternal(vscode.Uri.parse(PAGE));
 
+/** A connection can drop, above all one that was open from before. So one that fails gets two more tries. */
+async function ask(url) {
+  for (let left = 2; ; left--) {
+    try {
+      return await fetch(url, {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: AbortSignal.timeout(20000),
+      });
+    } catch (e) {
+      U.log('Updates:', (e.cause && (e.cause.code || e.cause.message)) || e.message);
+      if (!left) {
+        throw new Error('Could not reach GitHub to look for updates. Check your connection.');
+      }
+      await U.sleep(1000);
+    }
+  }
+}
+
 /** Asks GitHub for the versions that are newer than this one. */
 async function check() {
   show({ step: 'checking' });
-  const r = await fetch(RELEASES, {
-    headers: { Accept: 'application/vnd.github+json' },
-    signal: AbortSignal.timeout(20000),
-  }).catch(() => {
-    throw new Error('Could not reach GitHub to look for updates. Check your connection.');
-  });
+  const r = await ask(RELEASES);
   if (!r.ok) {
     throw new Error(`Could not look for updates. GitHub answered ${r.status}. Try again later.`);
   }
