@@ -2,7 +2,30 @@
 
 An IDE for Python, Java, C++, microcontrollers and Raspberry Pi. Built on Eclipse Theia.
 
-![A tour of Copper: running a Python file, suggestions from the project, an error in plain words, the pinout of a Pico beside the code, a commit in the Git window and a 3D model](docs/demo.gif)
+![A tour of Copper: running a Python file, suggestions from the project, an error in plain words, the wiring for a Pico, syncing with a board, a commit in the Git window and a 3D model](docs/demo.gif)
+
+## Gallery
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/run.png"><img src="docs/run.png" alt="A Python file with its output in the terminal below"></a><br><b>Run a file</b><br>Python, C++ and Java with one button</td>
+    <td width="50%"><a href="docs/debugger.png"><img src="docs/debugger.png" alt="The debugger stopped at a breakpoint, with the variables at the left"></a><br><b>Debug</b><br>Stop at a line and look at the variables</td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/wiring.png"><img src="docs/wiring.png" alt="A MicroPython file beside a drawing of a Pico with the pins that the code uses"></a><br><b>Wiring from your code</b><br>What to connect to each pin, without AI</td>
+    <td width="50%"><a href="docs/sync.png"><img src="docs/sync.png" alt="The sync window with changed, new and extra files"></a><br><b>Sync with a board</b><br>See what is different, then send only that</td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/pinout.png"><img src="docs/pinout.png" alt="The pinout of a Pico with the functions of each pin"></a><br><b>Pinouts</b><br>Pico, Raspberry Pi, ESP32 and SAMD21</td>
+    <td width="50%"><a href="docs/git.png"><img src="docs/git.png" alt="The Git window with changes and the history of two branches"></a><br><b>Git</b><br>All branches in one window, with a commit message ready</td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/explain.png"><img src="docs/explain.png" alt="Three selected lines with an explanation by Claude below them"></a><br><b>Explain code</b><br>Optional, with Claude or Copilot</td>
+    <td width="50%"><a href="docs/3d-model.png"><img src="docs/3d-model.png" alt="A gear in the 3D viewer with its size and volume"></a><br><b>3D models and circuit boards</b><br>View and measure STL, STEP and Gerber files</td>
+  </tr>
+</table>
+
+Click a picture to see it in full size. They were taken with Copper 0.6.1 on Linux. The board in them is simulated.
 
 ## Install
 
