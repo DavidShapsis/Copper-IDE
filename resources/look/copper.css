@@ -700,6 +700,73 @@
 .copper-todo footer .last {
   margin-left: auto;
 }
+.copper-todo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  padding: 7px 9px;
+  border: 1px solid var(--theia-widget-border);
+  border-radius: 8px;
+  background: var(--theia-input-background);
+  color: var(--theia-input-foreground);
+  font: inherit;
+}
+.copper-todo textarea:focus {
+  outline: 1px solid var(--theia-focusBorder);
+}
+.copper-todo .prose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.copper-todo .prose ul {
+  list-style: disc;
+  padding-left: 18px;
+}
+.copper-todo .prose li {
+  margin: 3px 0;
+}
+.copper-todo code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--theia-editor-background);
+  color: inherit;
+  font-family: var(--theia-code-font-family, monospace);
+  font-size: 12px;
+}
+
+/* The two buttons next to selected code */
+.copper-ask {
+  display: flex;
+  width: max-content;
+  line-height: normal;
+  gap: 2px;
+  margin-left: 12px;
+  padding: 1px;
+  background: var(--theia-editorWidget-background, var(--theia-editor-background));
+  border: 1px solid var(--theia-widget-border);
+  border-radius: 7px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  z-index: 40;
+}
+.copper-ask button.codicon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  color: var(--theia-foreground);
+  cursor: pointer;
+}
+.copper-ask button.codicon:hover {
+  background: var(--theia-toolbar-hoverBackground);
+  color: var(--theia-button-background);
+}
+
 [id='copper.todo'].codicon::before {
   color: var(--theia-icon-foreground, inherit) !important;
 }

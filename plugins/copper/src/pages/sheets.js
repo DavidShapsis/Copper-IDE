@@ -229,34 +229,12 @@ function snippet(b, p) {
   return o;
 }
 
-function pinout(b) {
-  const all = [...b.left, ...b.right];
-  const kinds = [...new Set(all.flatMap(p => (p.fn || []).map(f => f[1])))];
+const pinId = (b, p) => (b.left.includes(p) ? 'L' : 'R') + p.n;
+
+/** The board with its pins. `fn` gives what stands next to a pin, `hit` says whether the pin matters right now. */
+function drawing(b, fn, hit) {
   const head = b.lang === 'pi';
-
-  const hit = p =>
-    !filter || (filter === 'power' ? p.type !== 'io' : (p.fn || []).some(f => f[1] === filter));
-
-  const fn = (p, s) =>
-    '<div class="fn ' +
-    s +
-    '">' +
-    (p.fn || [])
-      .filter(f => !filter || f[1] === filter)
-      .map(
-        f =>
-          '<span class="tag ' +
-          (f[2] ? 'm' : '') +
-          '" style="--k:var(--' +
-          f[1] +
-          ')">' +
-          E(f[0]) +
-          '</span>',
-      )
-      [s === 'l' ? 'reverse' : 'slice']()
-      .join('') +
-    '</div>';
-  const id = p => (b.left.includes(p) ? 'L' : 'R') + p.n;
+  const id = p => pinId(b, p);
 
   const lab = p =>
     '<button class="lab t-' +
@@ -292,6 +270,60 @@ function pinout(b) {
     (c === 'a' ? 'border-top-left-radius:0' : 'border-bottom-left-radius:0') +
     '"></div><div></div><div></div>';
   return (
+    '<div class="pins' +
+    (head ? ' h' : '') +
+    '" style="--mid:' +
+    (head ? '4px' : '104px') +
+    '">' +
+    cap('a', b.usb === 'top') +
+    b.left
+      .map((l, i) => {
+        const r = b.right[i];
+        return (
+          fn(l, 'l') +
+          lab(l) +
+          n(l) +
+          '<div class="mid">' +
+          (!head && i === mid ? '<div class="chip">' + E(b.chip) + '</div>' : '') +
+          '</div>' +
+          n(r) +
+          lab(r) +
+          fn(r, 'r')
+        );
+      })
+      .join('') +
+    cap('z', b.usb === 'bottom') +
+    '</div>'
+  );
+}
+
+function pinout(b) {
+  const all = [...b.left, ...b.right];
+  const kinds = [...new Set(all.flatMap(p => (p.fn || []).map(f => f[1])))];
+  const hit = p =>
+    !filter || (filter === 'power' ? p.type !== 'io' : (p.fn || []).some(f => f[1] === filter));
+
+  const fn = (p, s) =>
+    '<div class="fn ' +
+    s +
+    '">' +
+    (p.fn || [])
+      .filter(f => !filter || f[1] === filter)
+      .map(
+        f =>
+          '<span class="tag ' +
+          (f[2] ? 'm' : '') +
+          '" style="--k:var(--' +
+          f[1] +
+          ')">' +
+          E(f[0]) +
+          '</span>',
+      )
+      [s === 'l' ? 'reverse' : 'slice']()
+      .join('') +
+    '</div>';
+  const id = p => pinId(b, p);
+  return (
     '<h1>' +
     E(b.name) +
     '</h1><p class="dim">' +
@@ -316,30 +348,9 @@ function pinout(b) {
           '</button>',
       )
       .join('') +
-    '</div><div class="wrap"><div class="board"><div class="pins' +
-    (head ? ' h' : '') +
-    '" style="--mid:' +
-    (head ? '4px' : '104px') +
-    '">' +
-    cap('a', b.usb === 'top') +
-    b.left
-      .map((l, i) => {
-        const r = b.right[i];
-        return (
-          fn(l, 'l') +
-          lab(l) +
-          n(l) +
-          '<div class="mid">' +
-          (!head && i === mid ? '<div class="chip">' + E(b.chip) + '</div>' : '') +
-          '</div>' +
-          n(r) +
-          lab(r) +
-          fn(r, 'r')
-        );
-      })
-      .join('') +
-    cap('z', b.usb === 'bottom') +
-    '</div></div><div class="info"><p>Click a pin for its details and ready to use code.</p><ul>' +
+    '</div><div class="wrap"><div class="board">' +
+    drawing(b, fn, hit) +
+    '</div><div class="info"><p>Click a pin for its details and ready to use code.</p><ul>' +
     b.notes.map(x => '<li>' + E(x) + '</li>').join('') +
     '</ul><p class="dim" style="margin-top:14px">Sources: ' +
     E(b.source.join(', ')) +
@@ -369,6 +380,102 @@ function detail(b, p) {
     ((p.fn || []).length ? '<p>' + p.fn.map(f => E(f[0])).join(', ') + '</p>' : '') +
     (s.length ? '<div class="list">' + s.map(x => code(x)).join('') + '</div>' : '') +
     '</section>'
+  );
+}
+
+const WIRES = [
+  '#e0679a',
+  '#4a9eea',
+  '#45b36b',
+  '#e39a3b',
+  '#a57be8',
+  '#2fb5ad',
+  '#c9b037',
+  '#d9644a',
+];
+
+/** What the open file uses: the same drawing with only its pins, and what to connect to each. */
+function wiring() {
+  const w = S.wires;
+  const fits = S.boards.filter(b => b.lang === (S.boards.find(x => x.id === w.board) || {}).lang);
+  const b = S.boards.find(x => x.id === w.board);
+  const all = b ? [...b.left, ...b.right] : [];
+  const pins = w.pins.map((x, i) => ({
+    ...x,
+    color: WIRES[i % WIRES.length],
+    at: all.find(p => p.io === x.pin || p.label === x.pin),
+  }));
+  const of = p => pins.find(x => x.at === p);
+  const fn = (p, s) => {
+    const x = of(p);
+    return (
+      '<div class="fn ' +
+      s +
+      '">' +
+      (x
+        ? '<span class="tag m" style="--k:' + x.color + '">' + E(x.name || x.part) + '</span>'
+        : '') +
+      '</div>'
+    );
+  };
+  const hit = p => !!of(p) || /^(gnd|3v3|5v)$/.test(p.type);
+  const row = x =>
+    '<tr><td><i style="background:' +
+    x.color +
+    '"></i><b>' +
+    E(
+      x.at
+        ? x.at.label
+        : typeof x.pin === 'number'
+          ? (w.plain && !b ? 'Pin ' : 'GPIO') + x.pin
+          : x.pin,
+    ) +
+    '</b><small>' +
+    (x.at ? 'pin ' + x.at.n : b ? 'not on this board' : '') +
+    '</small></td><td><button class="quiet" data-line="' +
+    x.line +
+    '" title="Show it in the code">' +
+    E(x.name || 'line ' + (x.line + 1)) +
+    '</button><small>' +
+    E(x.part) +
+    '</small></td><td>' +
+    E(x.tell) +
+    '</td></tr>';
+  return (
+    '<h1>Wiring of ' +
+    E(w.file) +
+    '</h1><p class="dim">Read from your code, and it follows while you type. Check it before you switch on the power.</p>' +
+    '<div class="row"><label>Board <select id="wb">' +
+    (b ? '' : '<option value="">No drawing for this board</option>') +
+    (w.fixed ? fits : S.boards)
+      .map(
+        x =>
+          '<option value="' +
+          x.id +
+          '"' +
+          (x === b ? ' selected' : '') +
+          '>' +
+          E(x.name) +
+          '</option>',
+      )
+      .join('') +
+    '</select></label></div>' +
+    '<div class="wrap">' +
+    (b && pins.length ? '<div class="board">' + drawing(b, fn, hit) + '</div>' : '') +
+    '<div class="wires">' +
+    (pins.length
+      ? '<table><thead><tr><th>Pin</th><th>In the code</th><th>Connect</th></tr></thead><tbody>' +
+        pins.map(row).join('') +
+        '</tbody></table>'
+      : '') +
+    w.notes.map(x => '<p class="note">' + E(x) + '</p>').join('') +
+    '</div></div>' +
+    (b
+      ? detail(
+          b,
+          all.find(p => pinId(b, p) === sel),
+        )
+      : '')
   );
 }
 
@@ -591,6 +698,8 @@ function body() {
   const s = S.text.find(x => x.id === cur);
   if (find.trim()) {
     M.innerHTML = results();
+  } else if (cur === 'wiring') {
+    M.innerHTML = wiring();
   } else if (b) {
     M.innerHTML = pinout(b);
   } else if (s.tool === 'calc') {
@@ -614,7 +723,7 @@ function body() {
       s.rows.map(([t, r]) => '<h2>' + E(t) + '</h2>' + table(r)).join('') +
       s.blocks.map(([t, c]) => '<h2>' + E(t) + '</h2>' + code(c, s.lang)).join('');
   }
-  if (find.trim() || b || !s.tool) {
+  if (find.trim() || b || !s || !s.tool) {
     M.oninput = null;
   }
   wire();
@@ -649,6 +758,12 @@ function wire() {
   M.querySelectorAll('[data-ins]').forEach(
     e => (e.onclick = () => vs.postMessage({ insert: e.dataset.ins })),
   );
+  M.querySelectorAll('[data-line]').forEach(
+    e => (e.onclick = () => vs.postMessage({ line: Number(e.dataset.line) })),
+  );
+  if ($('#wb')) {
+    $('#wb').onchange = e => vs.postMessage({ board: e.target.value });
+  }
   M.querySelectorAll('[data-f]').forEach(
     e =>
       (e.onclick = () => {
@@ -685,14 +800,37 @@ function wire() {
   );
 }
 
+/** The list at the left. The wiring of the open file comes first, when there is one. */
+function collect() {
+  S.all = [
+    ...(S.wires ? [{ id: 'wiring', name: 'Wiring of ' + S.wires.file, group: 'This file' }] : []),
+    ...S.boards.map(b => ({ id: b.id, name: b.name, group: 'Pinouts' })),
+    ...S.text,
+  ];
+}
+
 addEventListener('message', ({ data: m }) => {
   if (m.s) {
     S = m.s;
-    S.all = [...S.boards.map(b => ({ id: b.id, name: b.name, group: 'Pinouts' })), ...S.text];
+    collect();
     if (typeof module !== 'undefined') {
       module.exports = { S };
     }
-    show(m.open || (vs.getState() || {}).cur || 'pico');
+    const last = m.open || (vs.getState() || {}).cur;
+    show(S.all.some(x => x.id === last) ? last : 'pico');
+  } else if ('wires' in m) {
+    const other = (S.wires || {}).file !== (m.wires || {}).file;
+    S.wires = m.wires;
+    collect();
+    if (m.open || (cur === 'wiring' && (other || !S.wires))) {
+      find = '';
+      show(S.wires ? 'wiring' : 'pico');
+    } else {
+      nav();
+      if (cur === 'wiring') {
+        body();
+      }
+    }
   } else if (m.open) {
     find = '';
     show(m.open);

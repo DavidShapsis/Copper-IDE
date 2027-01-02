@@ -24,9 +24,9 @@ Settings and Python environments are kept, because they are in `%USERPROFILE%\.c
 ## Uninstall
 
 1. Close Copper and delete its folder.
-2. To remove everything, also delete `%USERPROFILE%\.copper`. **This deletes your settings, shared Python environments and board backups.**
+2. To remove everything, also delete `%USERPROFILE%\.copper`. **This deletes your settings, shared Python environments, board backups and the Claude Code chat.**
 
 ## If something goes wrong
 
 - Open **View > Output** and choose **Copper** to see messages.
-- To reset the app, close it and delete `%USERPROFILE%\.copper\ide`.
+- To reset the app, close it and delete `%USERPROFILE%\.copper\ide`. This also removes the Claude Code chat, which you can install again on the Home page.

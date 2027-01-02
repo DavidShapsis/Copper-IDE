@@ -12,6 +12,7 @@ const project = path.join(home, 'My project');
 fs.mkdirSync(project, { recursive: true });
 fs.mkdirSync(pictures, { recursive: true });
 const file = (name, text) => fs.writeFileSync(path.join(project, name), text);
+file('blink.py', 'from machine import Pin\nled = Pin(15, Pin.OUT)\n');
 file('main.py', "import sys\nname = 'é'\nopen('py-out.txt', 'w').write(name + sys.platform)\n");
 file(
   'hello.cpp',
@@ -253,6 +254,21 @@ const read = name => fs.readFileSync(path.join(project, name), 'utf8');
   );
   await command('View: Toggle Problems');
   await shot('5-java');
+  await open('blink.py');
+  const wiring = page.locator('.action-label[title="Wiring of This File"]:visible');
+  ok('has the wiring button', await until(() => wiring.count(), 15));
+  await wiring.first().click();
+  const wired = async () => {
+    for (const f of page.frames()) {
+      const say = await f
+        .locator('.wires')
+        .innerText({ timeout: 300 })
+        .catch(() => '');
+      if (/GP15/.test(say) && /resistor/.test(say)) return true;
+    }
+  };
+  ok('shows the wiring', await until(wired, 20));
+  await shot('5-wiring');
   await command('Home');
   await wait(2500);
   await shot('6-home');

@@ -31,7 +31,7 @@ const tell = (emitter, old, now) => {
   }
 };
 
-/** What `claude auth status` says. Undefined when there is no such program, or it does not know the question. */
+/** What `claude auth status` says: undefined when there is no such program, null when it gave no answer. */
 async function status() {
   const exe = Claude.program(true);
   if (!exe) {
@@ -44,14 +44,18 @@ async function status() {
   try {
     return JSON.parse(r.stdout);
   } catch {
-    return;
+    return null;
   }
 }
 
 /** Looks up who is signed in, and tells the menu. */
 async function refresh() {
   seen = stamp();
-  const now = await status();
+  // a busy computer can need a second try, and no answer does not mean signed out
+  const now = (await status()) ?? (await status());
+  if (now === null && session) {
+    return true;
+  }
   const on = !!now && now.loggedIn === true;
   const old = session;
   if (on) {

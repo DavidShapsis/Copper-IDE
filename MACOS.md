@@ -19,9 +19,14 @@ By hand, or from a version before 0.5.0: quit Copper and drag the new version on
 ## Uninstall
 
 1. Quit Copper and move it from Applications to the Trash.
-2. To remove everything, also delete the folder `~/.copper`. **This deletes your settings, shared Python environments and board backups.**
+2. To remove everything, also delete the folder `~/.copper`. **This deletes your settings, shared Python environments, board backups and the Claude Code chat.**
+
+## If something goes wrong
+
+- Open **View > Output** and choose **Copper** to see messages.
+- To reset the app, close it and delete `~/.copper/ide`. This also removes the Claude Code chat, which you can install again on the Home page.
 
 ## Good to know
 
-- The Mac version is new. It is built and tested by GitHub on a real Mac, but not yet with boards or a Pi.
+- Every version is built and tested by GitHub on a real Mac, but not with boards or a Pi.
 - Copper's own shortcuts use **Control** and **Option**, for example Control+Option+B to run on a board.

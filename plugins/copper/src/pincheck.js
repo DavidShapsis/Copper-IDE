@@ -106,6 +106,19 @@ function uses(text, kind) {
     }
     known.set(n, +m[i + 1]);
   }
+  if (kind === 'cpp') {
+    // several in one line: int red = 9, green = 10;
+    for (const m of t.matchAll(
+      /^[ \t]*(?:(?:static|const|constexpr|unsigned)\s+)*(?:int|byte|uint8_t|short)\s+(\w+\s*=\s*\d+\s*(?:,\s*\w+\s*=\s*\d+\s*)+);/gm,
+    )) {
+      for (const [, n, v] of m[1].matchAll(/(\w+)\s*=\s*(\d+)/g)) {
+        if (known.has(n)) {
+          changed.add(n);
+        }
+        known.set(n, +v);
+      }
+    }
+  }
   for (const n of changed) {
     known.delete(n);
   }
@@ -166,7 +179,7 @@ function uses(text, kind) {
           role: role && role[1],
           in: wrap && wrap[1],
           out: /\bOUT\b/.test(rest),
-          pull: /PULL_(UP|DOWN)/.test(rest),
+          pull: (/PULL_(UP|DOWN)/.exec(rest) || [])[1],
           bus: bus ? +bus[1] : undefined,
         },
         `${target(m.index) || 'line ' + t.slice(0, m.index).split('\n').length}${role ? '.' + role[1] : ''}`,
@@ -184,7 +197,9 @@ function uses(text, kind) {
       f.forEach((k, i) => {
         const a = kw(list, k, i);
         if (a) {
-          add(a[0], a[1], {}, f.length > 1 ? `${by}.${k}` : by);
+          // gpiozero turns on a pull-up for buttons, unless the code says otherwise
+          const down = /pull_up\s*=\s*False/.test(list.map(x => x[1]).join());
+          add(a[0], a[1], { in: m[1], pull: down ? 'DOWN' : '' }, f.length > 1 ? `${by}.${k}` : by);
         }
       });
     }
@@ -195,13 +210,18 @@ function uses(text, kind) {
         if (!a) {
           continue;
         }
+        const rest = list.map(x => x[1]).join();
+        const use = {
+          out: /\bOUT\b/.test(rest),
+          pull: (/PUD_(UP|DOWN)/.exec(rest) || [])[1],
+        };
         if (/^\s*[[(]/.test(a[1])) {
           const o = a[1].search(/[[(]/);
           for (const x of args(a[1], o).list) {
-            add(a[0] + x[0], x[1], {}, 'pin ' + x[1].trim());
+            add(a[0] + x[0], x[1], use, 'pin ' + x[1].trim());
           }
         } else {
-          add(a[0], a[1], {}, 'pin ' + a[1].trim());
+          add(a[0], a[1], use, 'pin ' + a[1].trim());
         }
       }
     }
@@ -215,9 +235,25 @@ function uses(text, kind) {
           list[0][1],
           {
             out: /\bOUTPUT\b/.test((list[1] || [])[1] || ''),
-            pull: /INPUT_PULL/.test((list[1] || [])[1] || ''),
+            pull: (/INPUT_PULL_?(UP|DOWN)/.exec((list[1] || [])[1] || '') || [])[1],
           },
           'pin ' + list[0][1].trim(),
+        );
+      }
+    }
+  }
+  if (kind === 'cpp') {
+    for (const m of t.matchAll(/\b(\w+)\.attach\s*\(|\b(analogRead|analogWrite)\s*\(/g)) {
+      const { list } = args(t, m.index + m[0].length - 1);
+      if (list[0]) {
+        const raw = list[0][1].trim();
+        // the type of the object tells the part: Servo arm; ... arm.attach(9)
+        const type = m[1] && new RegExp(`\\b([A-Z]\\w*)\\s+(?:\\w+\\s*,\\s*)*${m[1]}\\b`).exec(t);
+        add(
+          list[0][0],
+          list[0][1],
+          { in: m[1] ? (type ? type[1] : m[1]) : { analogRead: 'ADC', analogWrite: 'PWM' }[m[2]] },
+          m[1] || 'pin ' + raw,
         );
       }
     }

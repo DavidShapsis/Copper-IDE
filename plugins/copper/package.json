@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -458,6 +458,12 @@
         "category": "Copper"
       },
       {
+        "command": "copper.wiring",
+        "title": "Wiring of This File",
+        "icon": "$(circuit-board)",
+        "category": "Copper"
+      },
+      {
         "command": "copper.claude.remove",
         "title": "Remove Claude Code",
         "category": "Copper"
@@ -858,6 +864,11 @@
           "command": "copper.board.stop",
           "when": "copper.boardRunning",
           "group": "navigation@3"
+        },
+        {
+          "command": "copper.wiring",
+          "when": "copper.wiring",
+          "group": "navigation@4"
         },
         {
           "command": "copper.claude",

@@ -6,6 +6,7 @@ const fs = require('fs');
 const U = require('./util');
 const B = require('./boards');
 const TEXT = require('./sheets-data');
+const Wiring = require('./wiring');
 let panel;
 let want;
 let boards;
@@ -35,6 +36,7 @@ function open(id) {
   panel.iconPath = new vscode.ThemeIcon('book');
   panel.onDidDispose(() => {
     panel = undefined;
+    want = undefined;
   });
   const w = panel.webview;
   w.html = U.page('<nav aria-label="Cheat sheets"></nav><main></main>', script, css);
@@ -46,8 +48,15 @@ function open(id) {
           boards: load(),
           text: TEXT,
           i2c: JSON.parse(fs.readFileSync(U.res('i2c.json'), 'utf8')),
+          wires: Wiring.current(),
         },
       });
+    }
+    if (m.line !== undefined) {
+      await Wiring.go(m.line);
+    }
+    if (m.board) {
+      await Wiring.choose(m.board);
     }
     if (m.copy) {
       await vscode.env.clipboard.writeText(m.copy);
@@ -73,7 +82,17 @@ function open(id) {
   });
 }
 
-function activate() {
+function activate(ctx) {
+  Wiring.activate(ctx, (wires, show) => {
+    if (show && !panel) {
+      open('wiring');
+    } else if (panel) {
+      if (show) {
+        panel.reveal(undefined, true);
+      }
+      panel.webview.postMessage({ wires, open: show });
+    }
+  });
   U.command('copper.sheets', id => open(typeof id === 'string' ? id : undefined));
   U.command('copper.sheets.board', async n => {
     let t = (n && n.label) || '';

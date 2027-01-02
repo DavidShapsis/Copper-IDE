@@ -1,6 +1,6 @@
 'use strict';
-// The list "Left to do" above a file (drawn by scripts/todo.js): what still has to be coded, found by Copilot or Claude,
-// and one change after the other to get it done. Nothing in the file changes before the user says so.
+// What Copilot or Claude can do for a file, drawn by scripts/todo.js: the list "Left to do" with one change after the other,
+// explaining or editing the selected code, and fixing an error. Nothing in the file changes before the user says so.
 const vscode = require('vscode');
 const path = require('path');
 const U = require('./util');
@@ -43,7 +43,7 @@ async function ask(by, system, task, input) {
     return Copilot.ask(`${system}\n\n${task}\n\n${input}`, cancel);
   }
   // the smaller model finds things well, the larger one writes better code
-  const model = system === T.LIST_RULES ? 'haiku' : 'sonnet';
+  const model = system === T.FIX_RULES ? 'sonnet' : 'haiku';
   return M.askClaude(Claude.program(), { system, task, input, model, seconds: 120, cancel });
 }
 
@@ -58,7 +58,7 @@ async function mayClaude() {
     {
       modal: true,
       detail:
-        'Claude Code sends the open file to Anthropic to find what is left to do and to write the changes. It counts toward the usage of your Claude plan. Files such as .env and keys are never sent. Copper asks this only once.',
+        'Claude Code sends the open file to Anthropic when you ask for the list, an explanation or a change. It counts toward the usage of your Claude plan. Files such as .env and keys are never sent. Copper asks this only once.',
     },
     'Allow',
   );
@@ -72,6 +72,50 @@ const number = (() => {
   let n = 0;
   return items => items.map(x => ({ ...x, id: ++n, state: '' }));
 })();
+const itemOf = (job, id) => [...job.items, ...(job.solo ? [job.solo] : [])].find(x => x.id === id);
+
+/** Whether an assistant may see the file. */
+function check(d, text) {
+  if (!Copilot.allowed(d)) {
+    throw new Error('Copper does not send this file to an assistant.');
+  }
+  if (text.length > MOST) {
+    throw new Error('This file is too long for the assistant.');
+  }
+}
+
+/** One thing outside the list: { kind: 'error' | 'edit' | 'explain', line, end, text, marked, output }. */
+async function single(uri, what) {
+  const d = await doc(uri);
+  const text = d.getText();
+  const by = chosen();
+  if (!by) {
+    throw new Error('Turn on Copilot or sign in to Claude first.');
+  }
+  check(d, text);
+  if (by === 'claude' && !(await mayClaude())) {
+    return { refused: true };
+  }
+  const job = jobs.get(uri) || { text, items: [] };
+  jobs.set(uri, job);
+  [job.solo] = number([{ ...what, by }]);
+  return { by, who: who(), id: job.solo.id };
+}
+
+async function explain(uri, id) {
+  const d = await doc(uri);
+  const item = itemOf(jobs.get(uri), id);
+  const answer = await ask(
+    item.by,
+    T.EXPLAIN_RULES,
+    'Explain this part.',
+    T.askExplain(path.basename(d.uri.path), d.getText(), item),
+  );
+  if (!answer.trim()) {
+    throw new Error(`${NAMES[item.by]} gave no answer. Try again.`);
+  }
+  return { text: answer.trim() };
+}
 
 /** What is there at once: the last list if the file is still the same, or else what the file itself says. */
 async function open(uri, again) {
@@ -98,12 +142,7 @@ async function open(uri, again) {
 async function read(uri) {
   const job = jobs.get(uri);
   const d = await doc(uri);
-  if (!Copilot.allowed(d)) {
-    throw new Error('Copper does not send this file to an assistant.');
-  }
-  if (job.text.length > MOST) {
-    throw new Error('This file is too long for the assistant. Here is what the file itself says.');
-  }
+  check(d, job.text);
   if (!job.text.trim()) {
     return { ...view(job), done: true };
   }
@@ -156,23 +195,26 @@ const clear = () => {
 /** A change for one item, to look at. */
 async function propose(uri, id) {
   const job = jobs.get(uri);
-  const item = job.items.find(x => x.id === id);
+  const item = itemOf(job, id);
+  const by = item.by || job.by;
   clear();
-  await go(uri, item.line);
+  if (!item.kind) {
+    await go(uri, item.line);
+  }
   const d = await doc(uri);
   const text = d.getText();
   const answer = await ask(
-    job.by,
+    by,
     T.FIX_RULES,
     'Do this one task in the file.',
-    T.askFix(path.basename(d.uri.path), text, item),
+    (item.kind ? T.askChange : T.askFix)(path.basename(d.uri.path), text, item),
   );
   let fix;
   try {
     fix = T.readFix(answer, text, item.line);
   } catch (e) {
     U.log('Left to do:', e.message, answer.slice(0, 800));
-    throw new Error(`${NAMES[job.by]} gave a change that does not fit the file. Try again.`);
+    throw new Error(`${NAMES[by]} gave a change that does not fit the file. Try again.`);
   }
   if (fix.cannot || !fix.edits.length) {
     return { cannot: fix.cannot || 'This seems to be done already.' };
@@ -217,7 +259,7 @@ async function apply(uri, id) {
     job.own = false;
   }
   job.fix = undefined;
-  job.items.find(x => x.id === id).state = 'done';
+  itemOf(job, id).state = 'done';
   job.text = d.getText();
   return view(job);
 }
@@ -230,7 +272,7 @@ function moved(e) {
   }
   for (const c of e.contentChanges) {
     const more = c.text.split('\n').length - 1 - (c.range.end.line - c.range.start.line);
-    for (const x of job.items) {
+    for (const x of job.solo ? [...job.items, job.solo] : job.items) {
       if (more && x.line > c.range.start.line) {
         x.line = Math.max(c.range.start.line, x.line + more);
       }
@@ -260,6 +302,18 @@ function activate(ctx) {
   act('list', async uri => view(jobs.get(uri)));
   act('propose', propose);
   act('apply', apply);
+  act('who', async () => ({ by: chosen(), who: who() }));
+  act('single', single);
+  act('explain', explain);
+  act('prefer', async (uri, by) => {
+    await ctx.globalState.update('todo.by', by);
+    halt();
+  });
+  act('again', async (uri, board) => {
+    const d = await doc(uri);
+    await d.save();
+    await vscode.commands.executeCommand(board ? 'copper.board.run' : 'copper.run', d.uri);
+  });
   act('choose', async (uri, by) => {
     await ctx.globalState.update('todo.by', by);
     halt();
@@ -270,11 +324,34 @@ function activate(ctx) {
     halt = () => {};
     clear();
   });
+  const quickFix = {
+    provideCodeActions(d, range, c) {
+      const by = chosen();
+      const e = c.diagnostics.find(x => x.severity === vscode.DiagnosticSeverity.Error);
+      if (!by || !e || !Copilot.allowed(d)) {
+        return [];
+      }
+      const a = new vscode.CodeAction(`Fix with ${NAMES[by]}`, vscode.CodeActionKind.QuickFix);
+      const { line } = e.range.start;
+      a.command = {
+        command: 'copper.todo.error',
+        title: a.title,
+        arguments: [{ uri: d.uri.toString(), line, output: e.message, text: e.message }],
+      };
+      return [a];
+    },
+  };
   ctx.subscriptions.push(
+    vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, quickFix, {
+      providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
+    }),
     mark,
     vscode.workspace.onDidChangeTextDocument(moved),
     vscode.workspace.onDidCloseTextDocument(d => jobs.delete(d.uri.toString())),
   );
 }
 
-module.exports = { activate };
+/** For the message about an error: the name of the assistant that could fix it, if there is one. */
+const helper = () => NAMES[chosen()];
+
+module.exports = { activate, helper };

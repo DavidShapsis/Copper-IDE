@@ -85,12 +85,12 @@ for (const [from, to] of [
   patch(
     W,
     "import debounce from '@theia/core/shared/lodash.debounce';",
-    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { ACCOUNTS_MENU, MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { CommonMenus } from '@theia/core/lib/browser/common-menus';\nimport { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
+    "import { Widget as LuminoWidget } from '@theia/core/shared/@lumino/widgets';\nimport { MessageLoop } from '@theia/core/shared/@lumino/messaging';\nimport { CommandRegistry } from '@theia/core/lib/common/command';\nimport { HoverService } from '@theia/core/lib/browser/hover-service';\nimport { ContextKeyService } from '@theia/core/lib/browser/context-key-service';\nimport { ACCOUNTS_MENU, MANAGE_MENU, MenuModelRegistry } from '@theia/core/lib/common/menu';\nimport { CommonMenus } from '@theia/core/lib/browser/common-menus';\nimport { FrontendApplicationStateService } from '@theia/core/lib/browser/frontend-application-state';\nimport { TabBarToolbarRegistry } from '@theia/core/lib/browser/shell/tab-bar-toolbar';\nimport debounce from '@theia/core/shared/lodash.debounce';",
   );
   patch(
     W,
     'this.shell = container.get(ApplicationShell);',
-    'this.shell = container.get(ApplicationShell);\n        watchCopperButtons(container.get(CommandRegistry), this.shell, container.get(HoverService));\n        arrangeCopper({ commands: container.get(CommandRegistry), shell: this.shell, menus: container.get(MenuModelRegistry), toolbars: container.get(TabBarToolbarRegistry), widgets: container.get(WidgetManager), app: container.get(FrontendApplicationStateService) });',
+    'this.shell = container.get(ApplicationShell);\n        watchCopperButtons(container.get(CommandRegistry), this.shell, container.get(HoverService));\n        arrangeCopper({ commands: container.get(CommandRegistry), shell: this.shell, menus: container.get(MenuModelRegistry), toolbars: container.get(TabBarToolbarRegistry), widgets: container.get(WidgetManager), app: container.get(FrontendApplicationStateService), keys: container.get(ContextKeyService) });',
   );
   patch(
     W,

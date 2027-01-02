@@ -37,6 +37,12 @@ function chat() {
     if (/Task: Set REPO_PATH/.test(text)) return 'CANNOT: Only you know where your repository is.';
     if (/Task: Save a picture/.test(text))
       return 'WHY: This takes the picture and saves it with the time in its name.\n<<<<<<< OLD\nimport time\n=======\nimport time\nfrom datetime import datetime\n>>>>>>> NEW\n<<<<<<< OLD\n        # TODO: take a picture\n=======\n        name = datetime.now().strftime("%H%M%S.jpg")\n        camera.capture_file(name)\n>>>>>>> NEW';
+    if (/^You explain/.test(text))
+      return 'This function waits until the FlatSat is shaken.\n\n- `while True` repeats the steps **forever**.\n- `time.sleep(1)` waits one second between them.';
+    if (/Task: every 5 seconds/.test(text))
+      return 'WHY: The loop now waits 5 seconds.\n<<<<<<< OLD\n        time.sleep(1)\n=======\n        time.sleep(5)\n>>>>>>> NEW';
+    if (/Task: Fix the cause/.test(text))
+      return 'WHY: The name was misspelled.\n<<<<<<< OLD\nprint(totl)\n=======\nprint(total)\n>>>>>>> NEW';
     return 'I have done it for you!';
   };
   setTimeout(() => {

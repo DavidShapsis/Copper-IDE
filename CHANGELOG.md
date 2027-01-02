@@ -1,8 +1,13 @@
 # Changes
 
-## 0.5.7
+## 0.5.8
 
-- **New: Left to do.** The checklist button above a code file shows what still has to be coded in it. Copilot or Claude reads the file, its comments and its empty functions. **Fix one by one** then proposes the changes, and you apply or skip each one. The button is there when Copilot is switched on or Claude is signed in. With both, you choose.
+- **New: explain and edit selected code.** Select code, and two small buttons appear next to it. The question mark explains it in a few short points. With the pencil, you say in a sentence what should change.
+- **New: fix an error.** When a Python program stops with an error, **Fix with Copilot** or **Fix with Claude** proposes a change. The light bulb at a red line offers it too. Afterward, one button saves the file and runs it again.
+- These need Copilot switched on or Claude signed in. You see every change before it goes into the file.
+- **New: wiring from your code.** The circuit board button above a file that uses pins shows what to connect to each pin of a Pico, a Raspberry Pi and other boards. It follows while you type and uses no AI.
+- **New: Left to do** (from 0.5.7, which was not released on its own). The checklist button above a code file lists what still has to be coded, and **Fix one by one** proposes the changes.
+- **Fixed:** on a busy computer, Copper could think that you were signed out of Claude.
 
 | System | Processor | File | Guide |
 | --- | --- | --- | --- |
@@ -10,6 +15,10 @@
 | macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
 | Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
 | Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
+## 0.5.7
+
+- **New: Left to do.** The checklist button above a code file shows what still has to be coded in it. Copilot or Claude reads the file, its comments and its empty functions. **Fix one by one** then proposes the changes, and you apply or skip each one. The button is there when Copilot is switched on or Claude is signed in. With both, you choose.
 
 ## 0.5.6
 

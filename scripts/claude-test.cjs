@@ -240,6 +240,15 @@ const until = async (check, seconds) => {
   const todo = page.locator('[id="copper.todo"]').filter({ visible: true });
   await run('P', 'main.py');
   ok('has no list of tasks without a sign-in', !(await todo.count()));
+  const lines = page.locator('.monaco-editor .view-lines').filter({ visible: true });
+  const select = async () => {
+    await lines.first().click();
+    await page.keyboard.press('ControlOrMeta+A');
+    await wait(1500);
+  };
+  const ask = page.locator('.copper-ask button');
+  await select();
+  ok('has no buttons at selected code without a sign-in', !(await ask.count()));
 
   // A made-up sign-in in the place where the program keeps the real one: the menu and the open chat have to notice it.
   if (!mac) {
@@ -253,17 +262,19 @@ const until = async (check, seconds) => {
       scopes: ['user:inference', 'user:profile'],
       subscriptionType: 'pro',
     };
-    fs.writeFileSync(file, JSON.stringify({ claudeAiOauth: made }));
-    await run('Shift+P', 'Copper: Sign In to Claude');
+    const sign = async () => {
+      fs.writeFileSync(file, JSON.stringify({ claudeAiOauth: made }));
+      await run('Shift+P', 'Copper: Sign In to Claude');
+    };
+    await sign();
     ok(
       'notices a sign-in',
       await until(async () => /You are signed in/.test(await messages()), 30),
       await messages(),
     );
-    await wait(12000);
+    const asks = async () => /How do you want to sign in/.test(await texts());
+    ok('the chat notices it too', await until(async () => !(await asks()), 20), await texts());
     await shot('claude-signed-in');
-    const asks = /How do you want to sign in/.test(await texts());
-    ok('the chat notices it too', !asks, await texts());
     const now = await menu();
     ok(
       'lists the account',
@@ -271,10 +282,38 @@ const until = async (check, seconds) => {
       now.join(' | '),
     );
     await page.keyboard.press('Escape');
+    // an open chat asks the server, which refuses this sign-in, and then empties the file: so close it and sign in again
+    const chats = page.locator('#theia-main-content-panel .lm-TabBar-tab', {
+      hasText: 'Claude Code',
+    });
+    for (let i = 0; i < 5 && (await chats.count()); i++) {
+      await chats.first().hover();
+      await chats.first().locator('.lm-TabBar-tabCloseIcon').click();
+      await wait(1500);
+    }
+    ok('the chat closes', !(await chats.count()));
+    await wait(5000);
+    await sign();
+    await wait(3000);
     await run('P', 'main.py');
     // the buttons are above the side that one works in, and the chat may have taken the focus
     await page.locator('.monaco-editor .view-lines').filter({ visible: true }).first().click();
-    ok('has the list of tasks with a sign-in', await until(() => todo.count(), 15));
+    const listed = await until(() => todo.count(), 15);
+    const say = `sign-in file: ${fs.existsSync(file) ? fs.readFileSync(file, 'utf8').length : 'gone'}, ${(await menu()).join(' | ')}`;
+    await page.keyboard.press('Escape');
+    ok('has the list of tasks with a sign-in', listed, say);
+    await select();
+    ok(
+      'has two buttons at selected code',
+      (await ask.count()) === 2,
+      `${await ask.count()} buttons`,
+    );
+    await shot('claude-selection');
+    await ask.last().click();
+    const field = page.locator('.copper-todo textarea');
+    ok('asks what to change', await until(() => field.isVisible(), 10));
+    await page.keyboard.press('Escape');
+    ok('closes with Escape', await until(async () => !(await field.count()), 5));
     await todo.first().click();
     const box = page.locator('.copper-todo');
     ok('the list opens', await until(() => box.count(), 10), await box.allInnerTexts());

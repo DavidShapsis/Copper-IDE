@@ -2,7 +2,7 @@
 // minimized panel, and the file settings in the settings menu. patch-theia.cjs adds this file after popup.js.
 let copperArranged;
 
-function arrangeCopper({ commands, shell, menus, toolbars, widgets, app }) {
+function arrangeCopper({ commands, shell, menus, toolbars, widgets, app, keys }) {
   if (copperArranged) {
     return;
   }
@@ -66,7 +66,7 @@ function arrangeCopper({ commands, shell, menus, toolbars, widgets, app }) {
   }
 
   addOutlineButton({ commands, shell, toolbars, widgets, app });
-  addTodoButton({ commands, shell, toolbars });
+  addTodoButton({ commands, shell, toolbars, keys });
 
   // The panel with the terminals shrinks to a strip. Everything in it keeps running.
   const panel = shell.bottomPanel;

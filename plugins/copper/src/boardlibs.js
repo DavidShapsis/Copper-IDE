@@ -397,7 +397,9 @@ async function tell(output, script, port) {
     return;
   }
   const e = explain(output, { board: !!port, read: f => text(local(f, script)) });
-  if (!e || (!e.say && !port)) {
+  // without a rule for this error, an assistant can still look at it
+  const helper = require('./todo').helper();
+  if (!e || (!e.say && !port && !helper)) {
     return;
   }
   const file = local(e.file, script);
@@ -422,15 +424,28 @@ async function tell(output, script, port) {
   if (e.scan) {
     buttons.push('Find I2C Devices');
   }
+  const fix = file && e.line && helper ? `Fix with ${helper}` : '';
+  if (fix) {
+    buttons.push(fix);
+  }
   if (file && e.line) {
     buttons.push('Go to Line');
   }
   const answer = await vscode.window.showWarningMessage(place + (e.say || e.error), ...buttons);
-  if (answer === 'Go to Line') {
+  if (answer && (answer === 'Go to Line' || answer === fix)) {
     const at = new vscode.Position(e.line - 1, 0);
-    await vscode.window.showTextDocument(vscode.Uri.file(file), {
-      selection: new vscode.Range(at, at),
-    });
+    const uri = vscode.Uri.file(file);
+    await vscode.window.showTextDocument(uri, { selection: new vscode.Range(at, at) });
+    if (answer === fix) {
+      await vscode.commands.executeCommand('copper.todo.error', {
+        uri: uri.toString(),
+        line: e.line - 1,
+        text: e.say || e.error,
+        output: output.slice(-3000),
+        board: !!port,
+        again: true,
+      });
+    }
   } else if (answer === 'Find I2C Devices') {
     await scan({ kind: 'port', path: port });
   } else if (answer === 'Install on Board') {

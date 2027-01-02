@@ -19,7 +19,7 @@ Copper runs on a Raspberry Pi 4 or 5 with 64-bit Raspberry Pi OS and a desktop, 
 
 From 0.5.0 on, Copper updates itself: it looks for a new version once a day and tells you. **Check for Updates** in the settings menu shows what is new and installs it with one button.
 
-Every version is started and tried automatically on each system before it is published. Real boards, a real Raspberry Pi and signing in to GitHub are not part of that, so problems there are possible.
+Every version is started and tried automatically on each system before it is published. Real boards, a real Raspberry Pi, and answers from Copilot and Claude are not part of that, so problems there are possible.
 
 <details>
 <summary><b>Check your download (optional)</b></summary>
@@ -46,7 +46,7 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Environments:** the box icon on the left shows your environments and packages. Project ones go in `.venv`, shared ones in `~/.copper/envs`.
 - **Missing packages:** Copper reads the imports of a folder and offers to install what is missing. Setting: `copper.folder.suggestions`.
 - **Notebooks:** open an `.ipynb` file and run its cells, without installing Jupyter. Interactive widgets are not supported.
-- **Errors in plain words:** when a program stops with an error, Copper says what it means and where. Setting: `copper.errors.explain`.
+- **Errors in plain words:** when a program stops with an error, Copper says what it means and where. With Copilot or Claude, **Fix with** proposes a change. Setting: `copper.errors.explain`.
 - **Pi-only imports** such as `picamera2` are a note, not an error. For others, use the light bulb and choose "only runs on the Pi".
 
 </details>
@@ -64,6 +64,7 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Files:** opening the file list of a board stops its program, as in Thonny.
 - **Firmware:** the Boards panel installs official MicroPython, builds from board makers, and CircuitPython.
 - **Pinouts:** right-click a board or a Pi and choose Pinout.
+- **Wiring from your code:** the circuit board button above a file that uses pins shows what to connect to each pin, and follows while you type. It works for MicroPython, CircuitPython, `gpiozero`, `RPi.GPIO` and Arduino code, without AI, with a drawing for the boards in the cheat sheets. It guesses the parts from the names in your code, so check it before you switch on the power.
 - **Libraries:** when an import is missing on the board, Copper offers to install it. **Tools > Install Library on Board** shows all of them.
 - **I2C:** **Tools > Find I2C Devices** lists what is connected, with likely names.
 - **Pin check:** warns about pins that are used twice, do not exist or cannot do the job. Choose the board under **Tools**.
@@ -110,10 +111,22 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Terminal:** after a slip such as `pip install opencv`, Copper offers the right command. Setting: `copper.terminal.suggestions`.
 - **Suggestions:** gray text comes from your own project. Tab accepts it. The sparkle at the bottom right turns it all off and on.
 - **Claude Code (optional):** press **Install** on the Home page to chat with Claude beside your code. This is Anthropic's own extension. Copper downloads it from [Open VSX](https://open-vsx.org/extension/Anthropic/claude-code) (about 180 MB, 360 MB installed) and checks it, because its license does not allow Copper to include it. It needs a paid Claude plan or a Console account, and sends your messages and the code Claude reads to Anthropic. Sign in there or with the account button at the top right. Signing out also removes Claude Code's saved sign-ins to MCP servers. **Remove Claude Code** in the command list (Ctrl+Shift+P) takes it out again.
-- **Left to do:** the checklist button above a code file lists what still has to be coded, based on comments, empty functions and missing parts. **Fix one by one** then proposes one change after the other, and nothing changes until you press **Apply**. The button is there when Copilot is switched on or Claude is signed in. With both, you choose. This sends the open file to GitHub or Anthropic and counts toward your plan there. Files such as `.env` and keys are never sent.
 - **GitHub Copilot (optional):** turn on the **Copilot** switch at the bottom right and sign in, and gray text can complete whole functions. Off stops it, but keeps you signed in. This sends the code around the cursor and from open files to GitHub, but never files such as `.env` or keys.
 - **Look of code:** **Tools > Code Style** switches between VS Code's look and Copper's own.
 - **Sync on save (beta):** sends each saved file to a Pi or a board. Turn it on in **Tools > Beta Features**. It never deletes anything there.
+
+</details>
+<details>
+<summary><b>Help from Copilot or Claude (optional)</b></summary>
+
+These buttons are there when Copilot is switched on or Claude is signed in. With both, you choose. Nothing in your file changes until you press **Apply**.
+
+- **Explain:** select code and press the question mark next to it.
+- **Edit with a sentence:** select code, press the pencil with the star and say what should change.
+- **Fix an error:** when a Python program stops, press **Fix with Copilot** or **Fix with Claude** in the message. The light bulb at a red line offers it too.
+- **Left to do:** the checklist button above a code file lists what still has to be coded, based on comments, empty functions and missing parts. **Fix one by one** then proposes one change after the other.
+
+Each of them sends the open file to GitHub or Anthropic and counts toward your plan there. Fixing an error also sends the end of the program's output. Files such as `.env` and keys are never sent. Answers can be wrong, so read a change before you apply it.
 
 </details>
 <details>

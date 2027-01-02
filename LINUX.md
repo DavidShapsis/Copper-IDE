@@ -41,7 +41,7 @@ Settings and Python environments are kept, because they are in `~/.copper`.
 sudo apt remove copper-ide
 ```
 
-To remove everything, also run the line below. **It deletes your settings, shared Python environments and board backups.**
+To remove everything, also run the line below. **It deletes your settings, shared Python environments, board backups and the Claude Code chat.**
 
 ```
 rm -rf ~/.copper
@@ -56,4 +56,4 @@ rm -rf ~/.copper
 ## If something goes wrong
 
 - Open **View > Output** and choose **Copper** to see messages.
-- To reset the app, close it and delete `~/.copper/ide`.
+- To reset the app, close it and delete `~/.copper/ide`. This also removes the Claude Code chat, which you can install again on the Home page.
