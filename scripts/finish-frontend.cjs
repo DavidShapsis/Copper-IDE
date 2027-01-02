@@ -50,7 +50,7 @@ fs.writeFileSync(
   f,
   h.replace(
     '</head>',
-    `<style id="copper">.theia-icon{background:${url(small)} center/18px no-repeat;width:18px!important;margin:7px 8px 7px 15px!important}.theia-preload{background:#121917!important}${loadingStyle}.theia-preload::after{display:none!important}.theia-aboutDialog::before{content:"";flex:none;display:block;width:72px;height:72px;background:${url(full)} center/contain no-repeat;margin-bottom:8px}</style>\n<script>try { if (!/light/i.test(localStorage.getItem('theme') || '')) localStorage.setItem('theme', 'dark'); } catch {} // start dark until the Copper theme is loaded\n</script>\n${link}</head>`,
+    `<style id="copper">.theia-icon{background:${url(small)} center/24px no-repeat;width:24px!important;height:24px!important;margin:4px 6px 4px 12px!important}.theia-preload{background:#121917!important}${loadingStyle}.theia-preload::after{display:none!important}.theia-aboutDialog::before{content:"";flex:none;display:block;width:72px;height:72px;background:${url(full)} center/contain no-repeat;margin-bottom:8px}</style>\n<script>try { if (!/light/i.test(localStorage.getItem('theme') || '')) localStorage.setItem('theme', 'dark'); } catch {} // start dark until the Copper theme is loaded\n</script>\n${link}</head>`,
   ),
 );
 const s = path.join(out, 'secondary-window.html');

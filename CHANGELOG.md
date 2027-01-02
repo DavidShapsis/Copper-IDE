@@ -1,5 +1,19 @@
 # Changes
 
+## 0.5.9
+
+- **The buttons above a file** have more space and are in groups: run and debug, this file, and Copilot and Claude.
+- **The wiring button** has a clearer icon: a plug with a cable.
+- **The icons at the left and the Copper logo** are bigger.
+- **The bottom bar** has groups at the right: Claude and Copilot, then Python, then notifications.
+
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
 ## 0.5.8
 
 - **New: explain and edit selected code.** Select code, and two small buttons appear next to it. The question mark explains it in a few short points. With the pencil, you say in a sentence what should change.
@@ -8,13 +22,6 @@
 - **New: wiring from your code.** The circuit board button above a file that uses pins shows what to connect to each pin of a Pico, a Raspberry Pi and other boards. It follows while you type and uses no AI.
 - **New: Left to do** (from 0.5.7, which was not released on its own). The checklist button above a code file lists what still has to be coded, and **Fix one by one** proposes the changes.
 - **Fixed:** on a busy computer, Copper could think that you were signed out of Claude.
-
-| System | Processor | File | Guide |
-| --- | --- | --- | --- |
-| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
-| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
-| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
-| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
 
 ## 0.5.7
 

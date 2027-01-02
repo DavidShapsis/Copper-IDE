@@ -64,7 +64,7 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Files:** opening the file list of a board stops its program, as in Thonny.
 - **Firmware:** the Boards panel installs official MicroPython, builds from board makers, and CircuitPython.
 - **Pinouts:** right-click a board or a Pi and choose Pinout.
-- **Wiring from your code:** the circuit board button above a file that uses pins shows what to connect to each pin, and follows while you type. It works for MicroPython, CircuitPython, `gpiozero`, `RPi.GPIO` and Arduino code, without AI, with a drawing for the boards in the cheat sheets. It guesses the parts from the names in your code, so check it before you switch on the power.
+- **Wiring from your code:** the button with a plug above a file that uses pins shows what to connect to each pin, and follows while you type. It works for MicroPython, CircuitPython, `gpiozero`, `RPi.GPIO` and Arduino code, without AI, with a drawing for the boards in the cheat sheets. It guesses the parts from the names in your code, so check it before you switch on the power.
 - **Libraries:** when an import is missing on the board, Copper offers to install it. **Tools > Install Library on Board** shows all of them.
 - **I2C:** **Tools > Find I2C Devices** lists what is connected, with likely names.
 - **Pin check:** warns about pins that are used twice, do not exist or cannot do the job. Choose the board under **Tools**.

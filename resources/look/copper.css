@@ -30,7 +30,7 @@
   --theia-private-horizontal-tab-height: 38px;
   --theia-statusBar-height: 26px;
   --theia-private-menubar-height: 36px;
-  --theia-private-sidebar-icon-size: 21px;
+  --theia-private-sidebar-icon-size: 26px;
   --theia-private-menu-item-height: 27px;
   --copper-frame: var(--theia-activityBar-background);
   --copper-on: var(--theia-button-foreground);
@@ -68,7 +68,11 @@
   border-top: none;
 }
 
-/* Side buttons */
+/* Side buttons: bigger icons, at the same distance from each other */
+.lm-Widget.theia-sidebar-menu:not(.copper-chip) i:not(.theia-compact-menu) {
+  padding-top: 8.5px;
+  padding-bottom: 8.5px;
+}
 .lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current,
 .lm-TabBar.theia-app-sides .lm-TabBar-tab:hover {
   background: none;
@@ -79,10 +83,10 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 36px;
-  height: 36px;
-  margin: -18px;
-  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  margin: -21px;
+  border-radius: 13px;
   pointer-events: none;
 }
 .lm-TabBar.theia-app-sides .lm-TabBar-tab:hover::before {
@@ -133,6 +137,77 @@
   border-radius: 7px;
 }
 
+/* The buttons above a file, in groups: a window of its own | run | this file | Copilot and Claude.
+   The row runs from right to left, so a higher number is further left. */
+#theia-main-content-panel .lm-TabBar-toolbar {
+  gap: 7px;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item {
+  position: relative;
+  order: 3;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='__more__']) {
+  order: 0;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.claude']),
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='claude-vscode']) {
+  order: 1;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id='copper.todo']) {
+  order: 2;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id='copper.outline']) {
+  order: 4;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.wiring']) {
+  order: 5;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='plugin_editor/title/run']) {
+  order: 6;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.board.stop']) {
+  order: 7;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.board.run']) {
+  order: 8;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.run']) {
+  order: 9;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id='extract-widget']) {
+  order: 10;
+}
+/* A line before the first button of a group */
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id='copper.todo']),
+#theia-main-content-panel
+  .lm-TabBar-toolbar:not(:has([id='copper.todo']))
+  .item:is(:has(> [id^='copper.claude']), :has(> [id^='claude-vscode'])),
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.wiring']),
+#theia-main-content-panel
+  .lm-TabBar-toolbar:not(:has([id^='copper.wiring']))
+  .item:has(> [id='copper.outline']),
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.run']) {
+  margin-left: 14px;
+}
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id='copper.todo'])::before,
+#theia-main-content-panel
+  .lm-TabBar-toolbar:not(:has([id='copper.todo']))
+  .item:is(:has(> [id^='copper.claude']), :has(> [id^='claude-vscode']))::before,
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.wiring'])::before,
+#theia-main-content-panel
+  .lm-TabBar-toolbar:not(:has([id^='copper.wiring']))
+  .item:has(> [id='copper.outline'])::before,
+#theia-main-content-panel .lm-TabBar-toolbar .item:has(> [id^='copper.run'])::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 3px;
+  bottom: 3px;
+  width: 1px;
+  background: var(--theia-widget-border);
+  pointer-events: none;
+}
+
 /* Side panel */
 .theia-sidepanel-toolbar .theia-sidepanel-title {
   text-transform: none;
@@ -179,6 +254,27 @@
 #theia-statusBar .area .element.hasCommand:hover {
   background: var(--theia-button-secondaryBackground);
   color: var(--theia-foreground);
+}
+
+/* A line between the groups at the right: Claude and Copilot | Python | notifications */
+#theia-statusBar .element:not(.copper-bar-ai) + .copper-bar-ai,
+#theia-statusBar .element:not(.copper-bar-code) + .copper-bar-code,
+#theia-statusBar .element + .copper-bar-bell {
+  position: relative;
+  margin-left: 17px;
+}
+#theia-statusBar .element:not(.copper-bar-ai) + .copper-bar-ai::before,
+#theia-statusBar .element:not(.copper-bar-code) + .copper-bar-code::before,
+#theia-statusBar .element + .copper-bar-bell::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--theia-foreground);
+  opacity: 0.25;
+  pointer-events: none;
 }
 
 /* Menus, dialogs, pop-ups, inputs */
@@ -806,4 +902,19 @@
 #theia-statusBar .fa-toggle-on::before {
   left: 13px;
   background: var(--theia-button-foreground);
+}
+
+/* The plug with a cable on the wiring button: our own drawing, in the color of the other buttons */
+.lm-TabBar-toolbar .item > [id^='copper.wiring'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lm-TabBar-toolbar .item > [id^='copper.wiring']::before {
+  content: '' !important;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 2.5h2M1 5.5h2M8 4h3.6a2.7 2.7 0 0 1 0 5.4H4a2.5 2.5 0 0 0 0 5.1h11'/%3E%3Cpath fill='%23000' d='M3 1.2h2.2a2.8 2.8 0 0 1 0 5.6H3z'/%3E%3C/svg%3E")
+    center / 16px 16px no-repeat;
 }

@@ -312,6 +312,26 @@ patch(
   '    async setElement(id, entry) {\n',
   '    async setElement(id, entry) {\n        if (/^(editor-status-(cursor-position|encoding|eol|tabbing-config)|scm\\.status\\.\\d+|bottom-panel-toggle)$/.test(id)) return;\n',
 );
+// Its right side is in groups, and resources/look/copper.css draws a line between them.
+patch(
+  'core/lib/browser/status-bar/status-bar.js',
+  '        await this.ready;\n        this.viewModel.set(id, entry);',
+  `        // Copper: at the right, Claude and Copilot are next to each other, then Python, then the notifications
+        if (entry.alignment === StatusBarAlignment.RIGHT) {
+            const say = \`\${entry.command ?? ''} \${entry.name ?? ''} \${entry.text ?? ''}\`;
+            const [group, priority] = id === 'theia-notification-center' ? ['bell', -1000]
+                : /claude/i.test(say) ? ['ai', 30]
+                : entry.command === 'copper.copilot.toggle' ? ['ai', 29]
+                : entry.command === 'copper.autocomplete.toggle' ? ['ai', 28]
+                : entry.command === 'copper.env.reveal' ? ['code', 20]
+                : id === 'editor-status-language' ? ['code', 19]
+                : id === 'editor-language-status-items' ? ['code', 18]
+                : ['other', Math.max(entry.priority ?? 0, 40)];
+            entry = { ...entry, priority, className: \`\${entry.className ?? ''} copper-bar-\${group}\`.trim() };
+        }
+        await this.ready;
+        this.viewModel.set(id, entry);`,
+);
 // After sleep the window picks up its old connection. What is said in between is kept, up to 64 MB instead of 100 KB.
 patch(
   'core/lib/common/messaging/socket-write-buffer.js',
