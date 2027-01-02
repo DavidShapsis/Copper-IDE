@@ -51,6 +51,16 @@ try {
     }
   }
 }
+# The version that Windows shows under Apps, when this copy came from Setup.
+if (-not (Test-Path -LiteralPath $failed)) {
+  $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Copper'
+  try {
+    if ((Get-ItemProperty $key).InstallLocation -eq $app) {
+      $about = Get-Content -LiteralPath (Join-Path $app 'resources\app\package.json') -Raw | ConvertFrom-Json
+      Set-ItemProperty $key DisplayVersion $about.version
+    }
+  } catch { }
+}
 $flags = @($env:COPPER_FLAGS -split ' ' | Where-Object { $_ })
 $start = @{ FilePath = (Join-Path $app 'Copper.exe'); WorkingDirectory = $app }
 if ($flags.Count) { $start.ArgumentList = $flags }

@@ -10,7 +10,7 @@ Download the newest version from [Releases](https://github.com/DavidShapsis/Copp
 
 | System | Processor | File | Guide |
 | --- | --- | --- | --- |
-| Windows 11 (64-bit) | Intel or AMD | `Copper-<version>-win-x64.zip` | [WINDOWS.md](WINDOWS.md) |
+| Windows 11 (64-bit) | Intel or AMD | `Copper-<version>-win-x64-setup.exe`, or the `.zip` without an installer | [WINDOWS.md](WINDOWS.md) |
 | macOS | Apple silicon (M1 or newer) | `Copper-<version>-mac-arm64.dmg` | [MACOS.md](MACOS.md) |
 | Debian, Ubuntu or a Chromebook | Intel or AMD | `Copper-<version>-linux-x64.deb` | [LINUX.md](LINUX.md) |
 | Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `Copper-<version>-linux-arm64.deb` | [LINUX.md](LINUX.md) |
@@ -28,7 +28,7 @@ Every release page lists a SHA-256 checksum for each file. It is a fingerprint: 
 
 | System | Command |
 | --- | --- |
-| Windows (PowerShell) | `Get-FileHash Copper-<version>-win-x64.zip` |
+| Windows (PowerShell) | `Get-FileHash Copper-<version>-win-x64-setup.exe` |
 | macOS | `shasum -a 256 Copper-<version>-mac-arm64.dmg` |
 | Linux | `sha256sum Copper-<version>-linux-<processor>.deb` |
 
@@ -206,7 +206,7 @@ GitHub does all of this for every system: see `.github/workflows/build.yml`.
 <details>
 <summary><b>Included open source</b></summary>
 
-Included open source: Eclipse Theia (EPL-2.0), Electron (MIT), VS Code built-in extensions (MIT), BasedPyright (MIT), micropython-stubs (MIT), noVNC (MPL-2.0), Phosphor Icons (MIT), Devicon (MIT) and Simple Icons (CC0) for the language logos, Prettier (MIT), Language Support for Java by Red Hat (EPL-2.0, with its own Java runtime), Debugger for Java (MIT) and Java Debug Server (EPL-1.0), Better Jinja (MIT), Codicons by Microsoft (CC BY 4.0, changed: many shapes were replaced), JetBrains Mono (OFL 1.1), Droid Sans Mono (Apache-2.0), three.js (MIT), gerber-to-svg and pcb-stackup (MIT), occt-import-js and OpenCascade (LGPL-2.1, unchanged files in `plugins/copper/media/maker`), clangd (Apache-2.0 with LLVM exception), uv (MIT or Apache-2.0), serialport (MIT), ssh2 (MIT). Firmware lists come from MicroPython (MIT) and Thonny (MIT). I2C addresses come from Adafruit (MIT).
+Included open source: Eclipse Theia (EPL-2.0), Electron (MIT), VS Code built-in extensions (MIT), BasedPyright (MIT), micropython-stubs (MIT), noVNC (MPL-2.0), Phosphor Icons (MIT), Devicon (MIT) and Simple Icons (CC0) for the language logos, Prettier (MIT), Language Support for Java by Red Hat (EPL-2.0, with its own Java runtime), Debugger for Java (MIT) and Java Debug Server (EPL-1.0), Better Jinja (MIT), Codicons by Microsoft (CC BY 4.0, changed: many shapes were replaced), JetBrains Mono (OFL 1.1), Droid Sans Mono (Apache-2.0), three.js (MIT), gerber-to-svg and pcb-stackup (MIT), occt-import-js and OpenCascade (LGPL-2.1, unchanged files in `plugins/copper/media/maker`), clangd (Apache-2.0 with LLVM exception), uv (MIT or Apache-2.0), serialport (MIT), ssh2 (MIT). Setup for Windows is made with NSIS (zlib license) and 7-Zip (LGPL-2.1). Firmware lists come from MicroPython (MIT) and Thonny (MIT). I2C addresses come from Adafruit (MIT).
 
 </details>
 

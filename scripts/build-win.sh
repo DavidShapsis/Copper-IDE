@@ -21,4 +21,5 @@ node -e 'const p=require("./package.json");for(const k of["devDependencies","dep
 scripts/add-java.sh "$JV" "$A/plugins" win; B=$A/plugins/copper; rm -rf "$B/resources/clangd" "$B/resources/bin"; mkdir -p "$B/resources/bin"; T=$(mktemp -d); unzip -q "$CL" -d "$T"; mv "$T"/clangd_* "$B/resources/clangd"; unzip -qo "$UV" uv.exe -d "$B/resources/bin"
 find "$B/node_modules/@serialport/bindings-cpp/prebuilds" -mindepth 1 -maxdepth 1 ! -name win32-x64 -exec rm -rf {} +
 cp README.md "$OUT/README.md"; find "$OUT/locales" -type f ! -name "en-US.pak" -delete; find "$A" -name "*.pdb" -delete; rm -rf "$A/plugins/ms-vscode.js-debug/src/"*arm64*
-node scripts/brand.cjs "$OUT/Copper.exe"; rm -rf lib/backend lib/prebuilds; echo "built $OUT"
+scripts/slim.sh "$A" win; node scripts/brand.cjs "$OUT/Copper.exe"; ls -A "$OUT" > /tmp/parts.txt; mv /tmp/parts.txt "$A/parts.txt" # what Setup may delete
+ rm -rf lib/backend lib/prebuilds; echo "built $OUT"

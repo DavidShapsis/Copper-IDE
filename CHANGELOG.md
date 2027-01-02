@@ -1,5 +1,19 @@
 # Changes
 
+## 0.6.1
+
+- **New: a Setup for Windows.** It installs Copper without an administrator, with a Start menu entry, and it can be uninstalled in the Windows settings. The zip is still there. The guide for Windows explains the difference.
+- **Smaller downloads.** Nothing is missing. The C++ helper came with data that only its own developers need, and on the Mac also with a copy for Intel Macs.
+- **New: sync a folder with a board, and a switch for sync on save** (from 0.6.0, which was not released on its own). It works with a Pico, ESP32 or SAMD21, in both directions, and shows first what it would do.
+- **Fixed:** Stop, pressed in the moment a program starts on a board, could leave Copper waiting for the board.
+
+| System | Processor | File | Guide |
+| --- | --- | --- | --- |
+| Windows 11 (64-bit) | Intel or AMD | `win-x64-setup.exe`, or `win-x64.zip` without an installer | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
+| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
+| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
+
 ## 0.6.0
 
 - **New: sync a folder with a board.** The sync button next to a connected Pico, ESP32 or SAMD21 shows what is different, and then sends only what changed. It also works from the board to your folder. Files that are only on the board stay, unless you tick them.
@@ -7,13 +21,6 @@
 - A program that runs on the board is stopped after asking, and started again when the sync is done.
 - **New: a switch for sync on save** below each connected board. It is no longer a beta feature there. Save while a program runs, and the file is sent when it stops.
 - **Fixed:** Stop, pressed in the moment a program starts on a board, could leave Copper waiting for the board.
-
-| System | Processor | File | Guide |
-| --- | --- | --- | --- |
-| Windows 11 (64-bit) | Intel or AMD | `win-x64.zip` | [WINDOWS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/WINDOWS.md) |
-| macOS | Apple silicon (M1 or newer) | `mac-arm64.dmg` | [MACOS.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/MACOS.md) |
-| Debian, Ubuntu or a Chromebook | Intel or AMD | `linux-x64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
-| Raspberry Pi OS, or an ARM Chromebook | ARM, 64-bit | `linux-arm64.deb` | [LINUX.md](https://github.com/DavidShapsis/Copper-IDE/blob/main/LINUX.md) |
 
 ## 0.5.9
 

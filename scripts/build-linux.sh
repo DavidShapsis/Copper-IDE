@@ -12,6 +12,7 @@ node -e 'const p=require("./package.json");for(const k of["devDependencies","dep
 scripts/add-java.sh "$JV" "$A/plugins" linux; B=$A/plugins/copper; rm -rf "$B/resources/clangd" "$B/resources/bin"; mkdir -p "$B/resources/bin"; T=$(mktemp -d); if [ $CPU = x64 ]; then unzip -q "$CL" -d "$T"; mv "$T"/clangd_* "$B/resources/clangd"; fi; # clangd has no download for ARM Linux, so there the package recommends the one from Debian
  tar -xzf "$UV" -C "$T"; mv "$(find "$T" -name uv -type f)" "$B/resources/bin/uv"
 find "$B/node_modules/@serialport/bindings-cpp/prebuilds" -mindepth 1 -maxdepth 1 ! -name linux-$CPU -exec rm -rf {} +; find "$R/locales" -type f ! -name "en-US.pak" -delete
+scripts/slim.sh "$A" linux
 cp README.md "$R/"; cp resources/logo.svg "$W/usr/share/icons/hicolor/scalable/apps/copper-ide.svg"
 python3 -c 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGBA").resize((256,256)).save(sys.argv[2])' resources/icon.png "$W/usr/share/icons/hicolor/256x256/apps/copper-ide.png"
 install -m 755 resources/linux/copper-ide "$W/usr/bin/copper-ide"
@@ -41,4 +42,4 @@ Suggests: g++, gdb, default-jdk
 Description: Copper IDE
  An IDE for Python, Java, C++, microcontrollers and Raspberry Pi.
 D
-dpkg-deb --root-owner-group -Zxz -b "$W" "$OUT"; rm -rf "$W" "$T"; echo "built $OUT"
+dpkg-deb --root-owner-group -Zxz -z9 -b "$W" "$OUT"; rm -rf "$W" "$T"; echo "built $OUT"
