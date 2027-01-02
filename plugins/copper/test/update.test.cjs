@@ -15,7 +15,13 @@ assert(newer('v0.5.1', '0.5.0') && newer('0.10.0', '0.9.9') && newer('1.0.0', '0
 assert(!newer('0.5.0', '0.5.0') && !newer('0.4.9', '0.5.0') && !newer('0.9.9', '0.10.0'));
 
 const digest = 'sha256:' + 'a'.repeat(64);
-const names = ['linux-x64.deb', 'linux-arm64.deb', 'win-x64.zip', 'mac-arm64.dmg'];
+const names = [
+  'linux-x64.deb',
+  'linux-arm64.deb',
+  'win-x64.zip',
+  'win-x64-setup.exe',
+  'mac-arm64.dmg',
+];
 const assets = names.map(n => ({
   name: `Copper-9.1.0-${n}`,
   digest,
@@ -25,7 +31,10 @@ const assets = names.map(n => ({
 const release = { tag_name: 'v9.1.0', assets };
 assert.equal(pick(release, 'linux', 'x64').name, 'Copper-9.1.0-linux-x64.deb');
 assert.equal(pick(release, 'linux', 'arm64').name, 'Copper-9.1.0-linux-arm64.deb');
-assert.equal(pick(release, 'win32', 'x64').name, 'Copper-9.1.0-win-x64.zip');
+assert.equal(pick(release, 'win32', 'x64').name, 'Copper-9.1.0-win-x64-setup.exe');
+assert.equal(pick(release, 'win32', 'x64', true).name, 'Copper-9.1.0-win-x64.zip');
+const noSetup = { ...release, assets: assets.filter(a => !/setup/.test(a.name)) };
+assert.equal(pick(noSetup, 'win32', 'x64').name, 'Copper-9.1.0-win-x64.zip');
 assert.equal(pick(release, 'darwin', 'arm64').version, '9.1.0');
 assert.equal(pick(release, 'darwin', 'x64'), undefined, 'no version for Intel Macs');
 assert.equal(pick({ tag_name: 'v9.1.0', assets: [] }, 'linux', 'x64'), undefined);

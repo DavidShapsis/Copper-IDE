@@ -25,16 +25,21 @@ function newer(a, b) {
 }
 
 /** The file of a release that fits this computer. */
-function pick(release, platform = process.platform, arch = process.arch) {
+function pick(release, platform = process.platform, arch = process.arch, zip = false) {
   const end = {
     'linux-x64': 'linux-x64.deb',
     'linux-arm64': 'linux-arm64.deb',
-    'win32-x64': 'win-x64.zip',
+    'win32-x64': 'win-x64-setup.exe', // smaller than the zip
     'darwin-arm64': 'mac-arm64.dmg',
   }[`${platform}-${arch}`];
   const version = String(release.tag_name).replace(/^v/, '');
-  const name = `Copper-${version}-${end}`;
-  const asset = (release.assets || []).find(a => a.name === name);
+  let name = `Copper-${version}-${end}`;
+  const find = n => (release.assets || []).find(a => a.name === n);
+  let asset = find(name);
+  if (platform === 'win32' && arch === 'x64' && (zip || !asset)) {
+    name = `Copper-${version}-win-x64.zip`;
+    asset = find(name);
+  }
   if (!/^\d+\.\d+\.\d+$/.test(version) || !asset) {
     return undefined;
   }
@@ -168,6 +173,21 @@ async function unpack(file, app) {
     const to = path.join(app, '.new');
     fs.rmSync(to, { recursive: true, force: true });
     fs.mkdirSync(to);
+    if (file.endsWith('.exe')) {
+      // Some computers do not start programs without a signature. Then the zip does it.
+      try {
+        await U.run(file, ['/S'], { env: { COPPER_UNPACK: to } });
+      } catch (e) {
+        U.log('Update:', e);
+      }
+      if (!fs.existsSync(path.join(to, 'Copper.exe'))) {
+        state({ zip: true, ready: undefined });
+        throw new Error(
+          'Windows did not let the update unpack itself. Check for updates again, and Copper takes the zip file instead.',
+        );
+      }
+      return to;
+    }
     const tar = path.join(process.env.SystemRoot, 'System32', 'tar.exe');
     await U.run(tar, ['-xf', file, '--strip-components', '1', '-C', to]);
     if (!fs.existsSync(path.join(to, 'Copper.exe'))) {
@@ -265,7 +285,7 @@ async function check() {
     show({ step: 'newest', news });
     return;
   }
-  const want = pick(fresh[0]);
+  const want = pick(fresh[0], process.platform, process.arch, state().zip);
   const { version } = news[0];
   if (!want || !installed()) {
     show({ step: 'manual', version, news });

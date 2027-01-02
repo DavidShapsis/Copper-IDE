@@ -12,6 +12,7 @@ node -e 'const p=require("./package.json");for(const k of["devDependencies","dep
 scripts/add-java.sh "$JV" "$A/plugins" mac; B=$A/plugins/copper; rm -rf "$B/resources/clangd" "$B/resources/bin"; mkdir -p "$B/resources/bin"
 unzip -q "$CL" -d "$T"; mv "$T"/clangd_* "$B/resources/clangd"; tar -xzf "$UV" -C "$T"; mv "$(find "$T" -name uv -type f)" "$B/resources/bin/uv"
 find "$B/node_modules/@serialport/bindings-cpp/prebuilds" -mindepth 1 -maxdepth 1 ! -name 'darwin*' -exec rm -rf {} +
+scripts/slim.sh "$A" mac
 I=$T/copper.iconset; mkdir "$I"; for s in 16 32 128 256 512; do sips -z $s $s resources/icon.png --out "$I/icon_${s}x$s.png" >/dev/null; sips -z $((s*2)) $((s*2)) resources/icon.png --out "$I/icon_${s}x$s@2x.png" >/dev/null; done; iconutil -c icns "$I" -o "$C/Resources/copper.icns"
 set_plist() { /usr/libexec/PlistBuddy -c "Set :$1 $2" "$C/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$C/Info.plist"; }
 set_plist CFBundleExecutable Copper; set_plist CFBundleName Copper; set_plist CFBundleDisplayName Copper; set_plist CFBundleIdentifier com.davidshapsis.copper; set_plist CFBundleIconFile copper.icns; set_plist CFBundleShortVersionString "$V"; set_plist CFBundleVersion "$V"
@@ -20,4 +21,4 @@ chmod -R u+rwX,go+rX "$W/Copper.app"; chmod +x "$B/resources/bin/uv" "$B/resourc
 # Apple silicon only starts signed programs. This is a signature without a developer account, so macOS still asks once.
 codesign --force --deep --sign - "$W/Copper.app"; codesign --verify --deep --strict "$W/Copper.app"
 D=$T/image; mkdir "$D"; mv "$W/Copper.app" "$D/"; ln -s /Applications "$D/Applications"; rm -f "$OUT"
-hdiutil create -quiet -volname Copper -srcfolder "$D" -fs HFS+ -format ULFO "$OUT"; hdiutil verify -quiet "$OUT"; rm -rf "$W" "$T"; echo "built $OUT"
+hdiutil create -quiet -volname Copper -srcfolder "$D" -fs HFS+ -format ULMO "$OUT"; hdiutil verify -quiet "$OUT"; rm -rf "$W" "$T"; echo "built $OUT"
