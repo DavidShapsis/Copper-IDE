@@ -2,7 +2,7 @@
   "name": "copper",
   "displayName": "Copper",
   "description": "Boards, Raspberry Pi, Python environments and suggestions",
-  "version": "0.5.9",
+  "version": "0.6.0",
   "publisher": "copper",
   "license": "MIT",
   "engines": {
@@ -437,6 +437,17 @@
         "category": "Copper"
       },
       {
+        "command": "copper.board.sync",
+        "title": "Sync with Board",
+        "icon": "$(sync)",
+        "category": "Board"
+      },
+      {
+        "command": "copper.board.auto",
+        "title": "Turn Sync on Save On or Off",
+        "category": "Board"
+      },
+      {
         "command": "copper.sync.choose",
         "title": "Sync on Save: Choose Where",
         "category": "Copper"
@@ -651,6 +662,11 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "copper.board.sync",
+          "when": "view == copper.boards && viewItem =~ /^port-/ && workspaceFolderCount != 0",
+          "group": "inline@0"
+        },
         {
           "command": "copper.board.stop",
           "when": "view == copper.boards && viewItem == port-running",
@@ -893,6 +909,11 @@
       ],
       "explorer/context": [
         {
+          "command": "copper.board.sync",
+          "when": "explorerResourceIsFolder && copper.boardConnected",
+          "group": "7_copper"
+        },
+        {
           "command": "copper.board.upload",
           "when": "resourceScheme == file",
           "group": "7_copper"
@@ -967,6 +988,10 @@
         {
           "command": "copper.samples",
           "group": "3_boards@3"
+        },
+        {
+          "command": "copper.board.sync",
+          "group": "3_boards@0"
         },
         {
           "command": "copper.claude",
@@ -1195,7 +1220,7 @@
         "copper.beta.syncOnSave": {
           "type": "boolean",
           "default": false,
-          "description": "Beta. Each file you save is also sent to a Pi or a board. Choose where in the status bar."
+          "description": "Beta. Each file you save is also sent to a Pi. Choose where in the status bar. For a board, use Sync on save in the Boards panel."
         },
         "copper.git.askClaude": {
           "type": "boolean",

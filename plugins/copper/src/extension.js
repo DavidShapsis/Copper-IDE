@@ -59,6 +59,7 @@ exports.activate = ctx => {
     'folder',
     'pincheck',
     'backup',
+    'boardsync',
     'sync',
     'complete',
     'terminal',

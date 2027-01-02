@@ -2,6 +2,7 @@
 // Serial connection to a microcontroller. Speaks the MicroPython raw REPL so that running code,
 // managing files and the live terminal all share one open port.
 const { EventEmitter } = require('events');
+const { print } = require('./syncplan');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PASTE_OK = Buffer.from('R\x01');
 const RAW = 'raw REPL; CTRL-B to exit\r\n>';
@@ -89,7 +90,9 @@ class Board extends EventEmitter {
     }
   }
   stop() {
-    if (!this.closed) {
+    if (this.sending) {
+      this.stopSoon = true; // in the middle of the code, the board would take it for the end of the code
+    } else if (!this.closed) {
       this.port.write(Buffer.from('\x03'));
     }
   }
@@ -212,31 +215,16 @@ class Board extends EventEmitter {
   /** Executes code in the raw REPL. onData streams output; without it the output is returned. */
   async exec(code, { onData, timeout = 10000 } = {}) {
     const src = Buffer.from(code);
-    if (this.paste !== false) {
-      try {
-        await this.sendPaste(src);
-      } catch (e) {
-        if (this.closed || !e.stalled) {
-          throw e;
-        } // nothing has run yet, so it is safe to start over in the simpler mode
-        this.paste = false;
-        this.port.write(Buffer.from('\x03'));
-        await sleep(150);
-        this.buf = Buffer.alloc(0);
-        this.port.write(Buffer.from('\r\x01'));
-        await this.until(RAW, 3000);
-      }
+    this.sending = true;
+    this.stopSoon = false;
+    try {
+      await this.sendCode(src);
+    } finally {
+      this.sending = false;
     }
-    if (this.paste === false) {
-      for (let i = 0; i < src.length; i += 256) {
-        this.port.write(src.subarray(i, i + 256));
-        await sleep(10);
-      }
-      this.port.write(Buffer.from('\x04'));
-      const ok = await this.take(2);
-      if (ok.toString() !== 'OK') {
-        throw new Error('The board rejected the code.');
-      }
+    if (this.stopSoon) {
+      await sleep(50);
+      this.stop();
     }
     const parts = [];
     for (let err = false; ;) {
@@ -268,6 +256,34 @@ class Board extends EventEmitter {
       throw e;
     }
     return { out: Buffer.concat(parts).toString(), err };
+  }
+  async sendCode(src) {
+    if (this.paste !== false) {
+      try {
+        await this.sendPaste(src);
+      } catch (e) {
+        if (this.closed || !e.stalled) {
+          throw e;
+        } // nothing has run yet, so it is safe to start over in the simpler mode
+        this.paste = false;
+        this.port.write(Buffer.from('\x03'));
+        await sleep(150);
+        this.buf = Buffer.alloc(0);
+        this.port.write(Buffer.from('\r\x01'));
+        await this.until(RAW, 3000);
+      }
+    }
+    if (this.paste === false) {
+      for (let i = 0; i < src.length; i += 256) {
+        this.port.write(src.subarray(i, i + 256));
+        await sleep(10);
+      }
+      this.port.write(Buffer.from('\x04'));
+      const ok = await this.take(2);
+      if (ok.toString() !== 'OK') {
+        throw new Error('The board rejected the code.');
+      }
+    }
   }
   async sendPaste(src) {
     this.port.write(Buffer.from('\x05A\x01'));
@@ -338,6 +354,76 @@ class Board extends EventEmitter {
         .filter(Boolean)
         .sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name));
     });
+  }
+  /** All files with their size, in one go. Leaves out what is mounted from elsewhere, such as an SD card. */
+  walk() {
+    return this.session(async () => {
+      const { out } = await this.exec(
+        `import os\ndef o(p):\n try:return os.statvfs(p)!=os.statvfs('/')\n except Exception:return 0\ndef w(d):\n for n in os.listdir(d or '/'):\n  p=d+'/'+n\n  try:s=os.stat(p)\n  except OSError:continue\n  if not s[0]&0x4000:print(s[6],p)\n  elif d or not o(p):w(p)\nw('')\n`,
+        { timeout: 30000 },
+      );
+      return out
+        .split(/\r?\n/)
+        .map(l => /^(\d+) \/(.*)$/.exec(l))
+        .filter(Boolean)
+        .map(m => ({ rel: m[2], size: +m[1] }));
+    });
+  }
+  /** Fingerprints of files, calculated on the board. One without that function, such as a SAMD21, sends the files instead. */
+  async prints(paths, step = () => {}) {
+    if (!paths.length) {
+      return [];
+    }
+    const out = await this.session(async () => {
+      const how = (
+        await this.exec(
+          `import binascii\nm=0\ntry:\n from hashlib import sha256 as S\n m=1\nexcept ImportError:\n if hasattr(binascii,'crc32'):m=2\nprint(m)\n`,
+        )
+      ).out.trim();
+      if (how === '0') {
+        return;
+      }
+      await this.exec(
+        `def g(p):\n h=S() if m==1 else 0\n f=open(p,'rb')\n n=0\n while 1:\n  b=f.read(512)\n  if not b:break\n  n+=len(b)\n  if m==1:h.update(b)\n  else:h=binascii.crc32(b,h)\n f.close()\n print(n,binascii.hexlify(h.digest()).decode() if m==1 else '%08x'%(h&0xffffffff))\n`,
+      );
+      const list = [];
+      for (const p of paths) {
+        step(p);
+        const [n, x] = (await this.exec(`g(${py(p)})`, { timeout: 60000 })).out.trim().split(' ');
+        list.push({ size: +n, [how === '1' ? 'sha' : 'crc']: x });
+      }
+      await this.exec('del g,m');
+      return list;
+    });
+    if (out) {
+      return out;
+    }
+    const list = [];
+    for (const p of paths) {
+      step(p);
+      list.push(print(await this.read(p)));
+    }
+    return list;
+  }
+  space() {
+    return this.session(async () => {
+      const { out } = await this.exec(
+        `import os\ntry:\n s=os.statvfs('/');print(s[0]*s[3],s[0])\nexcept Exception:print(-1,4096)\n`,
+      );
+      const [free, block] = out.trim().split(' ').map(Number);
+      return { free: free < 0 ? Infinity : free, block: block || 4096 };
+    });
+  }
+  /** CircuitPython: true while only the computer may change the files, through the CIRCUITPY drive. */
+  locked() {
+    return this.session(
+      async () =>
+        (
+          await this.exec(
+            `try:\n import storage\n print(storage.getmount('/').readonly)\nexcept Exception:print(False)\n`,
+          )
+        ).out.trim() === 'True',
+    );
   }
   stat(p) {
     return this.session(async () => {

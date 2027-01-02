@@ -72,6 +72,30 @@ class Tree {
       }
       return i;
     }
+    if (n.kind === 'sync') {
+      const i = new vscode.TreeItem('Sync with your folder');
+      i.id = 'sync:' + n.port;
+      i.description = path.basename(require('./boardsync').rootOf());
+      i.iconPath = new vscode.ThemeIcon('sync');
+      i.tooltip = 'Shows what is different between the board and your folder, and then copies it';
+      i.command = { command: 'copper.board.sync', title: 'Sync', arguments: [n] };
+      return i;
+    }
+    if (n.kind === 'auto') {
+      const on = require('./sync').boardOn(n.port);
+      const i = new vscode.TreeItem('Sync on save');
+      i.id = `auto:${n.port}:${on}`;
+      i.description = on ? 'on' : 'off';
+      i.iconPath = new vscode.ThemeIcon(
+        on ? 'pass-filled' : 'circle-large-outline',
+        on ? new vscode.ThemeColor('charts.green') : undefined,
+      );
+      i.tooltip = on
+        ? 'Each file that you save is also sent to this board. Click to turn it off.'
+        : 'Click to send each file to this board when you save it';
+      i.command = { command: 'copper.board.auto', title: 'Turn On or Off', arguments: [n] };
+      return i;
+    }
     if (n.kind === 'files') {
       const i = new vscode.TreeItem('Files on board', vscode.TreeItemCollapsibleState.Collapsed);
       i.iconPath = new vscode.ThemeIcon('files');
@@ -116,7 +140,15 @@ class Tree {
           ];
     }
     if (n.kind === 'port') {
-      return [{ kind: 'files', port: n.path, path: '/', dir: true }];
+      return [
+        ...(U.folder()
+          ? [
+              { kind: 'sync', port: n.path },
+              { kind: 'auto', port: n.path },
+            ]
+          : []),
+        { kind: 'files', port: n.path, path: '/', dir: true },
+      ];
     }
     try {
       const list = await need(n.port).board.list(n.path);
@@ -159,6 +191,7 @@ async function scan() {
           label: VENDORS[vid]
             ? `${VENDORS[vid]} board`
             : (p.friendlyName || p.manufacturer || 'USB serial').replace(/\s*\(COM\d+\)/, ''),
+          serial: /^(?!0+\d?$).{6,}$/.test(p.serialNumber || '') ? p.serialNumber : '', // cheap ones all say 0001
           detail: `${p.friendlyName || p.manufacturer || ''} USB ${vid}:${p.productId || ''}`,
         };
       });
@@ -379,6 +412,7 @@ async function runOnBoard(uri) {
   }
   const c = await connect(port);
   await halt(c);
+  c.file = file;
   c.term.show(true);
   c.write(`\r\n\x1b[36m>>> Running ${path.basename(file)}\x1b[0m\r\n`);
   const r = await c.board.runScript(fs.readFileSync(file, 'utf8'), d => {
@@ -686,6 +720,7 @@ module.exports = {
   copyTo,
   pickPort,
   scan,
+  refresh: () => tree && tree.refresh(),
   drives,
   open,
   get ports() {

@@ -62,6 +62,9 @@ Click one to open it. Everything is built in, so there is no extension store.
 <summary><b>Microcontroller boards</b></summary>
 
 - **Files:** opening the file list of a board stops its program, as in Thonny.
+- **Sync:** the sync button next to a connected Pico, ESP32 or SAMD21 makes it match your open folder, or the other way around. Copper shows first what is new, changed or only on the board, and sends only what changed. Nothing is deleted on the board unless you tick it. A program that runs there is stopped after asking and then started again. To sync only a folder inside the open one, right-click it and choose **Sync with Board**.
+- **Sync on save:** a switch below the connected board. Each file you save is then also sent to it.
+- **CircuitPython** boards are synced through their `CIRCUITPY` drive, so the computer has to see it. On a Chromebook, share that drive with Linux first.
 - **Firmware:** the Boards panel installs official MicroPython, builds from board makers, and CircuitPython.
 - **Pinouts:** right-click a board or a Pi and choose Pinout.
 - **Wiring from your code:** the button with a plug above a file that uses pins shows what to connect to each pin, and follows while you type. It works for MicroPython, CircuitPython, `gpiozero`, `RPi.GPIO` and Arduino code, without AI, with a drawing for the boards in the cheat sheets. It guesses the parts from the names in your code, so check it before you switch on the power.
@@ -113,7 +116,7 @@ Click one to open it. Everything is built in, so there is no extension store.
 - **Claude Code (optional):** press **Install** on the Home page to chat with Claude beside your code. This is Anthropic's own extension. Copper downloads it from [Open VSX](https://open-vsx.org/extension/Anthropic/claude-code) (about 180 MB, 360 MB installed) and checks it, because its license does not allow Copper to include it. It needs a paid Claude plan or a Console account, and sends your messages and the code Claude reads to Anthropic. Sign in there or with the account button at the top right. Signing out also removes Claude Code's saved sign-ins to MCP servers. **Remove Claude Code** in the command list (Ctrl+Shift+P) takes it out again.
 - **GitHub Copilot (optional):** turn on the **Copilot** switch at the bottom right and sign in, and gray text can complete whole functions. Off stops it, but keeps you signed in. This sends the code around the cursor and from open files to GitHub, but never files such as `.env` or keys.
 - **Look of code:** **Tools > Code Style** switches between VS Code's look and Copper's own.
-- **Sync on save (beta):** sends each saved file to a Pi or a board. Turn it on in **Tools > Beta Features**. It never deletes anything there.
+- **Sync on save to a Pi (beta):** sends each saved file to a Pi. Turn it on in **Tools > Beta Features**. It never deletes anything there. Boards have their own switch in the Boards panel.
 
 </details>
 <details>
